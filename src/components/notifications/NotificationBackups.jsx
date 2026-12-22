@@ -1,0 +1,15 @@
+import { useLanguage } from '../ui/LanguageProvider'
+import { useState } from 'react'
+import { Dialog } from '../ui/Dialog'
+
+export default function NotificationBackups({store,onClose}){
+  const {locale}=useLanguage()
+
+  const {t}=useLanguage()
+
+  const [saved,setSaved]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState('')
+  async function run(action){setBusy(true);setError('');setMessage('');try{await action()}catch(failure){setError(failure.message)}finally{setBusy(false)}}
+  return <Dialog title={t("Notification backups")} onClose={()=>{if(!busy)onClose()}}><div className="ms-editor-body"><p className="ms-hint">{t("Checkpoints retain inbox history, preferences and delivery receipts. Restore merges missing inbox records as read history, without changing current preferences or sending browser notifications.")}</p>{error&&<p role="alert">{t(error)}</p>}{message&&<p role="status">{t(message)}</p>}<button className="ms-button" disabled={busy} onClick={()=>run(async()=>{await store.checkpoint();setSaved(null);setMessage('Notification checkpoint saved.')})}>{t("Save notification checkpoint")}</button><label className="ms-field ms-phase6-checkpoint">{t("Notification checkpoint")}<select disabled={busy} value={saved?.id||''} onChange={event=>{const id=Number(event.target.value);if(id)void run(async()=>setSaved(await store.inspect(id)));else setSaved(null)}}><option value="">{t("Choose a checkpoint")}</option>{store.data.backups.map(row=><option value={row.id} key={row.id}>{t("#{value0} \xB7 {value1} \xB7 {value2} messages",{value0:row.id,value1:new Date(row.created_at).toLocaleString(locale),value2:row.count})}</option>)}</select></label>
+    {saved&&<><h3>{t("Saved reminders")}</h3>{saved.payload.inbox.map(row=><details key={row.id}><summary>{row.title} · {t(row.status)}</summary><p>{t(row.message)}</p><p className="ms-hint">{new Date(row.at).toLocaleString(locale)}</p></details>)}<details><summary>{t("Inspect saved preferences and delivery receipts")}</summary><pre className="ms-phase6-json">{JSON.stringify({preferences:saved.payload.preferences,deliveries:saved.payload.deliveries},null,2)}</pre></details><div className="ms-inline-actions"><button className="ms-button" disabled={busy} onClick={()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(saved,null,2)],{type:'application/json'})),anchor=document.createElement('a');anchor.href=url;anchor.download=`myspace-notifications-${saved.id}.json`;anchor.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}}>{t("Export notification JSON")}</button><button className="ms-button ms-primary" disabled={busy||!saved.payload.inbox.length} onClick={()=>run(async()=>{const count=await store.restore(saved.id);setMessage(`Merged ${count} missing reminders as read history. Nothing was resent.`)})}>{t("Restore missing reminder history")}</button></div></>}
+  </div><footer className="ms-dialog-footer"><button className="ms-button" disabled={busy} onClick={onClose}>{t("Close notification backups")}</button></footer></Dialog>
+}

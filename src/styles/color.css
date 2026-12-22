@@ -1,0 +1,28 @@
+/* Semantic accents remain legible in both themes and follow existing tokens. */
+.ms-app { --sky:#286da8; --sky-soft:#eaf3fe; --rose:#b34068; --rose-soft:#fcecf3; --color-amber:#855f1c; --color-green:#246f58; }
+.ms-app.dark { --sky:#9bc7f5; --sky-soft:#213246; --rose:#f5a5c2; --rose-soft:#402634; --color-amber:var(--amber); --color-green:var(--green); }
+.ms-app .sidebar-link { --nav-color:var(--accent); --nav-soft:var(--accent-soft); }
+.ms-app .sidebar-link:is([data-page='calendar'],[data-page='preferences']) { --nav-color:var(--sky); --nav-soft:var(--sky-soft); }
+.ms-app .sidebar-link:is([data-page='habits'],[data-page='projects'],[data-page='analytics']) { --nav-color:var(--color-green); --nav-soft:var(--green-soft); }
+.ms-app .sidebar-link:is([data-page='focus'],[data-page='achievements'],[data-page='notifications']) { --nav-color:var(--color-amber); --nav-soft:var(--amber-soft); }
+.ms-app .sidebar-link:is([data-page='journal'],[data-page='companion']) { --nav-color:var(--rose); --nav-soft:var(--rose-soft); }
+.ms-app .sidebar-link > svg { box-sizing:content-box; padding:3px; border-radius:7px; background:var(--nav-soft); color:var(--nav-color); }
+.ms-app .sidebar-link.active { background:var(--nav-soft); color:var(--nav-color); }
+.ms-app .sidebar-link:not(:disabled):hover { background:var(--nav-soft); color:var(--nav-color); }
+.ms-app .dashboard-stat-card { --stat-color:var(--accent); --stat-soft:var(--accent-soft); }
+.ms-app .dashboard-stat-card[data-tone='green'] { --stat-color:var(--color-green); --stat-soft:var(--green-soft); }
+.ms-app .dashboard-stat-card[data-tone='amber'] { --stat-color:var(--color-amber); --stat-soft:var(--amber-soft); }
+.ms-app:not([data-cards='flat']) .dashboard-stat-card { border-inline-start:3px solid var(--stat-color); }
+.ms-app[data-cards='soft'] .dashboard-stat-card { background:linear-gradient(135deg,var(--stat-soft),var(--surface) 80%); }
+.ms-app .dashboard-stat-card > strong { color:var(--stat-color); }
+.ms-app[data-cards='soft'] .ms-planning-card { background:linear-gradient(160deg,var(--surface) 75%,var(--accent-soft)); }
+.ms-app .ms-smart-surface > .ms-section-heading { padding:12px; border-radius:10px; background:var(--sky-soft); }
+.ms-app .ms-smart-surface > .ms-section-heading h2 { color:var(--sky); }
+.ms-app .ms-view-switch button[aria-pressed='true'] { color:var(--accent); background:var(--accent-soft); }
+.ms-app .ms-sync-status { padding:5px 8px; border-radius:20px; color:var(--color-green); background:var(--green-soft); }
+.ms-app .ms-sync-status[data-state='working'] { color:var(--sky); background:var(--sky-soft); }
+.ms-app .ms-sync-status[data-state='attention'] { color:var(--color-amber); background:var(--amber-soft); }
+@media (forced-colors:active) {
+  .ms-app .sidebar-link.active { outline:1px solid Highlight; }
+  .ms-app .sidebar-link > svg,.ms-app .ms-sync-status,.ms-app .dashboard-stat-card > strong { color:CanvasText; }
+}

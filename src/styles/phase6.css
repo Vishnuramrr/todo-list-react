@@ -1,0 +1,62 @@
+.ms-phase6-card { min-width:0; background:var(--surface); padding:23px; border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow); }
+.ms-app[data-cards='flat'] .ms-phase6-card { background:var(--surface-alt); border-color:transparent; }
+.ms-phase6-card h2 { font-size:21px; margin:22px 0; overflow-wrap:anywhere; }
+.ms-phase6-card h3 { font-size:14px; margin:22px 0 12px; overflow-wrap:anywhere; }
+.ms-phase6-card p { font-size:12px; line-height:1.8; }
+.ms-workspace-area { max-width:240px; margin:24px 0; }
+.ms-workspace-layout { display:grid; grid-template-columns:minmax(180px,.65fr) minmax(0,1.4fr); gap:22px; align-items:start; }
+.ms-project-card { display:block; width:100%; text-align:left; color:var(--text); margin-bottom:14px; }
+.ms-project-card[aria-current=true] { border-color:var(--accent); }
+.ms-project-card progress { width:100%; height:6px; accent-color:var(--accent-fill); }
+.ms-project-card h3 { font-size:16px; margin:12px 0 18px; }
+.ms-project-card > .ms-hint { display:block; margin-top:8px; }
+.ms-project-notes { white-space:pre-wrap; overflow-wrap:anywhere; }
+.ms-project-description { white-space:pre-wrap; overflow-wrap:anywhere; }
+.ms-project-summary { padding:18px; margin:20px 0; border:1px solid var(--border); border-radius:12px; background:var(--surface-alt); }
+.ms-project-dates { display:flex; flex-wrap:wrap; align-items:center; gap:12px; font-size:11px; color:var(--muted); }
+.ms-project-dates > span { display:inline-flex; align-items:center; gap:5px; }
+.ms-project-status { padding:5px 9px; border-radius:20px; background:var(--accent-soft); color:var(--accent); }
+.ms-project-status.done { color:var(--green); background:var(--green-soft); }
+.ms-project-status.on_hold { color:var(--amber); background:var(--amber-soft); }
+.ms-project-dates .ms-project-overdue { color:var(--text); font-weight:650; }
+.ms-project-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:22px 0; }
+.ms-project-stats dt { font-size:11px; color:var(--muted); }
+.ms-project-stats dd { margin:7px 0 0; font-size:25px; font-weight:700; }
+.ms-project-progress-label { display:flex; justify-content:space-between; gap:10px; font-size:12px; margin-bottom:10px; }
+.ms-project-summary progress { width:100%; height:8px; accent-color:var(--accent-fill); }
+.ms-project-activity { margin-top:24px; border-top:1px solid var(--border); }
+.ms-project-activity ul { list-style:none; margin:0; padding:0; }
+.ms-project-activity li { display:flex; flex-wrap:wrap; gap:10px; align-items:center; padding:12px 0; border-bottom:1px solid var(--border); font-size:11px; }
+.ms-project-activity li > div { flex:1; min-width:90px; overflow-wrap:anywhere; }
+.ms-project-activity li strong,.ms-project-activity li div span { display:block; margin:3px 0; }
+.ms-project-activity time,.ms-project-activity li div span { color:var(--muted); }
+.ms-project-activity-icon { display:grid; place-items:center; width:30px; height:30px; border-radius:10px; background:var(--accent-soft); color:var(--accent); }
+.ms-project-fields { padding:0; margin:0; min-width:0; border:0; }
+.ms-editor-body.ms-project-fields { padding:24px; }
+.ms-project-fields > .ms-field { margin:16px 0; }
+.ms-project-task-options { max-height:240px; overflow:auto; border:1px solid var(--border); border-radius:8px; margin-top:16px; padding:12px; }
+.ms-project-task-options legend { font-size:11px; color:var(--muted); }
+.ms-project-task-options label,.ms-reminder-toggle { display:flex; align-items:flex-start; gap:8px; font-size:12px; color:var(--muted); padding:9px 0; overflow-wrap:anywhere; }
+.ms-project-task-options input,.ms-reminder-toggle input { flex-shrink:0; margin-top:3px; }
+.ms-project-task { display:flex; gap:10px; width:100%; text-align:left; align-items:center; border:0; border-bottom:1px solid var(--border); background:transparent; color:var(--text); padding:13px 0; font-size:12px; }
+.ms-project-task span { flex:1; min-width:0; overflow-wrap:anywhere; }
+.ms-project-task small { color:var(--muted); }
+.ms-project-file { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:14px 0; border-bottom:1px solid var(--border); }
+.ms-project-file > span { flex:1; min-width:80px; font-size:12px; overflow-wrap:anywhere; }
+.ms-project-file small { display:block; color:var(--muted); margin-top:3px; }
+.ms-project-editor { width:min(740px,calc(100% - 32px)); }
+.ms-notification-layout { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.2fr); gap:22px; margin-top:25px; align-items:start; }
+.ms-inbox-filters { margin:20px 0; }
+.ms-inbox-item { border-bottom:1px solid var(--border); padding:18px 0; }
+.ms-inbox-item h3 { margin:8px 0; }
+.ms-inbox-item.unread { border-left:3px solid var(--accent); padding-left:13px; }
+.ms-inbox-item.dismissed { color:var(--muted); }
+.ms-notification-button { position:relative; }
+.ms-unread-badge { position:absolute; top:-2px; right:-2px; font-size:8px; min-width:15px; height:15px; display:grid; place-items:center; border-radius:9px; background:var(--accent-fill); color:var(--accent-on); }
+.ms-phase6-checkpoint { margin:22px 0; }
+.ms-phase6-json { white-space:pre-wrap; overflow-wrap:anywhere; font-size:10px; }
+@media(max-width:1000px) { .ms-workspace-layout,.ms-notification-layout { grid-template-columns:1fr; } .ms-notification-layout > section:last-child { order:-1; max-height:70vh; overflow:auto; } .ms-project-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; } }
+@media(max-width:540px) { .ms-phase6-card { padding:18px; } .ms-project-list { grid-template-columns:1fr; } .ms-editor-body.ms-project-fields { padding:18px; } }
+
+.ms-notification-settings-only { grid-template-columns: minmax(0,1fr); margin-top: 0; }
+.ms-notification-settings-only > section:last-child { max-height: none; overflow: visible; order: initial; }

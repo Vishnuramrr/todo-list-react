@@ -1,0 +1,90 @@
+.ms-habits-page { min-width: 0; }
+.ms-habit-local { display: flex; gap: 8px; align-items: flex-start; color: var(--muted); font-size: 11px; margin: -10px 0 24px; }
+.ms-habit-local svg { flex-shrink: 0; margin-top: 2px; }
+.ms-habit-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; margin-bottom: 30px; }
+.ms-habit-stats article,.ms-habit-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); min-width: 0; }
+.ms-app[data-cards='flat'] :is(.ms-habit-card,.ms-habit-stats article) { background: var(--surface-alt); border-color: transparent; }
+.ms-habit-stats article { padding: 20px; }
+.ms-habit-stats article > span { color: var(--muted); font-size: 11px; }
+.ms-habit-stats strong { display: block; font-size: 29px; letter-spacing: -1px; margin-top: 8px; line-height: 1.3; }
+.ms-habit-stats small { font-size: 15px; font-weight: 400; color: var(--muted); }
+.ms-habit-stats p { font-size: 10px; color: var(--muted); margin-bottom: 0; }
+.ms-habit-list-heading { margin-bottom: 18px; }
+.ms-habits-grid { display: grid; grid-template-columns: minmax(0,1fr); gap: 12px; }
+.ms-habit-card { padding: 22px; display: flex; flex-direction: column; align-items: stretch; }
+.ms-habit-card h3 { font-size: 17px; font-weight: 600; letter-spacing: -.4px; margin: 15px 0 0; overflow-wrap: anywhere; }
+.ms-habit-symbol { display: inline-flex; padding: 9px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); }
+.ms-habit-card.is-done .ms-habit-symbol { color: var(--green); background: var(--green-soft); }
+.ms-habit-progress-copy { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; font-size: 10px; margin-top: 12px; }
+.ms-habit-progress-copy strong { font-weight: 500; }
+.ms-habit-card progress { width: 100%; height: 6px; border: 0; border-radius: 10px; margin: 10px 0 18px; appearance: none; overflow: hidden; background: var(--surface-alt); }
+.ms-habit-card progress::-webkit-progress-bar { background: var(--surface-alt); }
+.ms-habit-card progress::-webkit-progress-value { background: var(--accent-fill); border-radius: 10px; }
+.ms-habit-card progress::-moz-progress-bar { background: var(--accent-fill); }
+.ms-habit-complete { align-self: flex-start; }
+.ms-habit-quantity { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; font-size: 11px; }
+.ms-habit-quantity label { display: flex; flex-direction: column; gap: 4px; color: var(--muted); }
+.ms-habit-quantity input { width: 88px; max-width: 100%; padding: 8px; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 7px; }
+.ms-habit-quantity > span { align-self: center; max-width: 100%; overflow-wrap: anywhere; }
+.ms-habit-card > .ms-text-button { align-self: flex-start; margin-top: 8px; }
+.ms-habit-card-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; border-top: 1px solid var(--border); padding-top: 17px; margin-top: 22px; font-size: 11px; color: var(--muted); }
+.ms-habit-card-footer strong { color: var(--text); }
+.ms-habit-streak-label { display: block; font-size: 9px; color: var(--faint); margin-top: 3px; }
+.ms-habit-fields { border: 0; min-width: 0; margin: 0; }
+.ms-habit-fields > .ms-field { margin-bottom: 16px; }
+.ms-habit-weekdays { display: flex; flex-wrap: wrap; gap: 10px; border: 1px solid var(--border); border-radius: 8px; margin: 0 0 18px; padding: 12px; }
+.ms-habit-weekdays legend { font-size: 11px; color: var(--muted); }
+.ms-habit-weekdays label { display: flex; align-items: center; gap: 4px; font-size: 11px; }
+.ms-habit-warning { color: var(--amber); font-size: 11px; overflow-wrap: anywhere; }
+.ms-habit-calendar { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 5px; margin-top: 20px; }
+.ms-habit-day-label { text-align: center; color: var(--muted); font-size: 10px; padding: 8px 0; }
+.ms-habit-day { min-width: 0; min-height: 40px; display: flex; justify-content: center; align-items: center; gap: 2px; padding: 4px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); color: var(--text); font-size: 11px; }
+.ms-habit-day.outside { color: var(--faint); }
+.ms-habit-day.done { background: var(--accent-soft); color: var(--accent); }
+.ms-habit-day[aria-pressed=true] { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ms-habit-day[aria-current=date] { font-weight: 750; text-decoration: underline; }
+.ms-habit-history-detail { padding: 15px; border-radius: 8px; background: var(--surface-alt); overflow-wrap: anywhere; }
+.ms-habit-history-detail p { margin-bottom: 0; font-size: 12px; }
+@media (max-width: 1050px) { .ms-habits-grid { grid-template-columns: 1fr; } }
+@media (max-width: 540px) { .ms-habit-stats { gap: 8px; } .ms-habit-stats article { padding: 13px 10px; } .ms-habit-stats article > span,.ms-habit-stats p { font-size: 9px; } .ms-habit-stats strong { font-size: 23px; margin-top: 5px; } .ms-habit-stats small { font-size: 12px; } .ms-habit-card { padding: 18px; } .ms-habit-calendar { gap: 3px; } .ms-habit-day { min-height: 34px; } }
+
+/* One compact habit row, preserving all progress and recovery controls. */
+.ms-habits-grid .ms-habit-card { display: grid; grid-template-columns: minmax(150px,1fr) minmax(220px,1.3fr) auto; align-items: center; gap: 10px 20px; padding: 14px 18px; }
+.ms-habit-row-identity { display: flex; gap: 10px; align-items: center; min-width: 0; }
+.ms-habit-row-identity > div { min-width: 0; }
+.ms-habit-row-identity h3 { margin: 0; font-size: 16px; }
+.ms-habit-row-identity .ms-hint { margin: 4px 0 0; font-size: 12px; }
+.ms-habit-row-identity .ms-habit-symbol { padding: 8px; flex-shrink: 0; }
+.ms-habit-row-progress { min-width: 0; }
+.ms-habit-row-progress .ms-habit-progress-copy { margin-top: 0; font-size: 12px; }
+.ms-habit-row-progress progress { display: block; margin: 6px 0 8px; }
+.ms-habit-row-progress .ms-habit-quantity { gap: 6px; font-size: 12px; }
+.ms-habit-row-progress .ms-habit-quantity label { flex-direction: row; align-items: center; gap: 6px; }
+.ms-habit-row-progress .ms-habit-quantity input { width: 64px; min-height: 36px; padding: 6px; }
+.ms-habit-row-progress > .ms-text-button { margin-top: 6px; }
+.ms-habit-card .ms-habit-card-footer { grid-column: 1 / -1; margin: 0; padding-top: 8px; font-size: 12px; }
+.ms-habit-card .ms-habit-streak-label { display: inline; margin-inline-start: 8px; font-size: 11px; }
+.ms-habit-card > .ms-habit-warning { grid-column: 1 / -1; margin: 0; }
+.ms-habit-row-actions { grid-column: 3; grid-row: 1; }
+.ms-habit-row-actions .ms-inline-actions { flex-wrap: nowrap; gap: 4px; }
+@media(max-width:1000px) {
+ .ms-habits-grid .ms-habit-card { grid-template-columns: minmax(0,1fr) auto; gap: 10px; padding: 14px; }
+ .ms-habit-row-actions { grid-column: 2; }
+ .ms-habit-row-progress { grid-column: 1 / -1; }
+}
+@media(max-width:540px) { .ms-habit-row-actions .ms-icon-button { width: 40px; min-height: 40px; }.ms-habit-card .ms-habit-streak-label { display: block; margin-inline-start: 0; } }
+
+.ms-habit-reminder-fields { margin: 12px 0; padding: 12px; border: 1px solid var(--border); border-radius: 8px; }
+.ms-habit-reminder-fields .ms-field { margin-bottom: 10px; }
+.ms-habit-reminder-label { display: flex; align-items: center; gap: 5px; color: var(--muted); font-size: 12px; margin: 4px 0 0; }
+.ms-habit-reminder-alert { position: fixed; bottom: 20px; right: 20px; z-index: 40; display: flex; align-items: flex-start; gap: 12px; width: min(380px,calc(100% - 32px)); box-sizing: border-box; padding: 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+.ms-habit-reminder-alert > div { flex: 1; min-width: 0; }
+.ms-habit-reminder-alert strong { color: var(--accent); }
+.ms-habit-reminder-alert p { margin: 5px 0; overflow-wrap: anywhere; }
+
+.ms-habit-manual-times { display: grid; gap: 10px; }
+.ms-habit-manual-time { display: flex; gap: 8px; align-items: flex-end; }
+.ms-habit-manual-time .ms-field { flex: 1; min-width: 0; margin: 0; }
+.ms-habit-reminder-preview { margin: 10px 0; color: var(--muted); font-size: 12px; }
+.ms-habit-reminder-preview summary { cursor: pointer; color: var(--accent); }
+.ms-habit-reminder-preview p { overflow-wrap: anywhere; margin: 8px 0; }

@@ -24,8 +24,10 @@ dist-ssr
 *.sw?
 # Electron build output
 release/
+test-results/
 
 # Environment secrets
 .env
 .env.*
 !.env.example
+!.env.server.example

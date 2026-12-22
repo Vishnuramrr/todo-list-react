@@ -1,0 +1,92 @@
+.ms-focus-style-picker { display:flex; flex-wrap:wrap; gap:7px; justify-content:center; }
+.ms-focus-style-picker button { font-size:11px; padding:8px 12px; }
+.ms-focus-style-picker button[aria-pressed=true] { border-color:var(--accent); background:var(--accent-soft); color:var(--accent); }
+.ms-focus-visual { display:flex; flex-direction:column; align-items:center; gap:18px; width:min(100%,360px); padding:16px 12px; border-radius:24px; background:var(--surface); }
+.ms-focus-visual.digital { padding:16px 12px; }
+.ms-focus-visual .ms-focus-time { font-size:clamp(48px,8vw,90px); letter-spacing:-3px; }
+.ms-focus-visual.classic .ms-focus-time { font-size:clamp(40px,6vw,66px); letter-spacing:-2px; }
+.ms-focus-dial { position:relative; display:grid; place-items:center; width:min(100%,310px); aspect-ratio:1; border-radius:50%; background:radial-gradient(circle,var(--accent-soft) 0,transparent 68%); }
+.ms-focus-countdown-circle { width:100%; height:100%; position:absolute; inset:0; overflow:visible; }
+.ms-focus-dial .ms-focus-time { position:relative; z-index:1; font-size:clamp(42px,6vw,68px); letter-spacing:-2px; background:var(--surface); padding:10px 3px; border-radius:12px; }
+.ms-focus-analog { position:absolute; width:100%; height:100%; inset:0; overflow:visible; opacity:.3; }
+.ms-focus-ring-track,.ms-focus-ring-fill { fill:none; stroke:var(--border); stroke-width:7; }
+.ms-focus-ring-fill { stroke:var(--accent); stroke-linecap:round; }
+.ms-focus-visual:is([data-status=running],[data-status=finished]) .ms-focus-ring-fill { transition:stroke-dasharray .45s linear; }
+.ms-focus-visual[data-status=finished] .ms-focus-ring-fill { stroke:var(--green); }
+.ms-focus-tick { stroke:var(--muted); stroke-width:2; stroke-linecap:round; }
+.ms-focus-hand { stroke:var(--text); stroke-width:5; stroke-linecap:round; }
+.ms-focus-hand.minute { stroke-width:3; }
+.ms-focus-hand.second { stroke:var(--accent); stroke-width:1.5; }
+.ms-focus-visual-track { height:7px; width:75%; background:var(--border); border-radius:10px; overflow:hidden; }
+.ms-focus-visual-track > span { display:block; height:100%; background:linear-gradient(90deg,var(--accent),#38bda1); border-radius:inherit; transition:width .4s linear; }
+.ms-focus-visual-caption { font-size:11px; color:var(--muted); }
+.ms-focus-garden { position:absolute; width:70px; top:26px; left:calc(50% - 35px); }
+.ms-focus-sprout { display:block; width:100%; }
+.ms-focus-visual[data-status=running] .ms-focus-sprout { animation:ms-focus-breathe 5s ease-in-out infinite; }
+.ms-focus-orbit { position:absolute; top:22%; left:5%; width:9px; height:9px; border-radius:50%; background:#ebc76b; }
+.ms-focus-orbit.two { top:55%; left:91%; width:6px; height:6px; background:#8dcdbd; }
+.ms-focus-context { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; width:min(100%,560px); text-align:left; }
+.ms-focus-context fieldset { display:contents; }
+.ms-focus-timer-layout { display:grid; grid-template-columns:minmax(0,360px) minmax(150px,190px); gap:28px; align-items:center; justify-content:center; width:100%; }
+.ms-focus-duration { min-width:0; text-align:left; }
+.ms-focus-duration .ms-field { font-size:12px; }
+.ms-focus-custom-duration { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; align-items:flex-end; }
+.ms-focus-custom-duration .ms-field { width:100%; }
+.ms-focus-custom-duration .ms-hint { margin:0; width:100%; }
+.ms-focus-room .ms-focus-clock { background:var(--surface); border-color:var(--border); box-shadow:0 8px 30px #7661d809; }
+.ms-focus-history .ms-focus-session-context { display:block; overflow-wrap:anywhere; max-width:450px; }
+@keyframes ms-focus-breathe { 50% { transform:translateY(-4px) rotate(1deg); } }
+@media(max-width:640px) { .ms-focus-timer-layout { grid-template-columns:minmax(0,1fr); gap:10px; justify-items:center; }.ms-focus-duration { width:min(100%,280px); }.ms-focus-visual { width:min(100%,320px); }.ms-focus-visual-caption { text-align:center; } }
+@media(max-width:540px) { .ms-focus-context { grid-template-columns:1fr; } .ms-focus-visual { padding:18px 8px; } }
+@media(prefers-reduced-motion:reduce) { .ms-focus-visual *, .ms-focus-visual *::before { animation:none!important; transition:none!important; } }
+
+/* Keep the timer and its history together without a separate settings card. */
+.ms-focus-layout { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(280px,1fr); gap: 18px; align-items: start; }
+.ms-focus-side { display: grid; gap: 16px; min-width: 0; }
+.ms-focus-room .ms-focus-clock { padding: 20px; gap: 12px; }
+.ms-focus-clock > .ms-focus-style-picker { width: min(100%,220px); margin: 0; text-align: left; display: flex; flex-direction: column; gap: 5px; font-size: 13px; }
+.ms-focus-clock > .ms-eyebrow { margin-top: 0; }
+.ms-focus-clock .ms-focus-visual { max-width: 280px; padding: 6px; gap: 8px; }
+.ms-focus-clock .ms-focus-dial { max-width: 250px; }
+.ms-focus-clock .ms-focus-timer-layout { grid-template-columns: minmax(0,280px) minmax(130px,170px); gap: 16px; }
+.ms-focus-clock .ms-focus-context .ms-field { margin-bottom: 0; }
+.ms-focus-clock > .ms-hint { margin: 0; }
+.ms-focus-side .ms-personal-card { padding: 20px; }
+.ms-focus-side .ms-focus-total { margin: 12px 0; }
+.ms-focus-side .ms-focus-history { margin: 0; max-height: 440px; overflow-y: auto; }
+.ms-focus-room[data-quiet='true'] .ms-focus-layout { grid-template-columns: minmax(0,1fr); }
+@media(max-width:1100px) { .ms-focus-layout { grid-template-columns: minmax(0,1fr); }.ms-focus-side { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media(max-width:640px) { .ms-focus-side { grid-template-columns: minmax(0,1fr); }.ms-focus-clock .ms-focus-timer-layout { grid-template-columns: minmax(0,1fr); gap: 8px; }.ms-focus-room .ms-focus-clock { padding: 16px; } }
+
+/* Dense timer card: one toolbar, one clear status and a smaller countdown. */
+.ms-focus-room .ms-focus-clock { padding: 18px; gap: 10px; }
+.ms-focus-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; flex-wrap: wrap; }
+.ms-focus-toolbar .ms-focus-style-picker { width: 160px; margin: 0; gap: 4px; font-size: 12px; text-align: left; }
+.ms-focus-toolbar .ms-focus-style-picker select { min-height: 38px; padding: 8px 10px; }
+.ms-focus-clock > .ms-eyebrow { font-size: 10px; letter-spacing: 1px; margin: 0; }
+.ms-focus-clock .ms-focus-timer-layout { grid-template-columns: minmax(0,222px) minmax(125px,165px); gap: 14px; }
+.ms-focus-clock .ms-focus-visual { max-width: 222px; padding: 4px; gap: 0; }
+.ms-focus-clock .ms-focus-dial { max-width: 210px; }
+.ms-focus-clock .ms-focus-dial .ms-focus-time { font-size: clamp(40px,5vw,54px); padding: 6px 2px; }
+.ms-focus-clock .ms-focus-visual-caption { display: none; }
+.ms-focus-clock .ms-focus-garden { width: 52px; top: 19px; left: calc(50% - 26px); }
+.ms-focus-clock .ms-focus-duration .ms-field { margin: 0; }
+.ms-focus-clock .ms-focus-context { gap: 10px; }
+.ms-focus-clock .ms-focus-context .ms-field { gap: 4px; }
+.ms-focus-clock .ms-focus-audio { gap: 10px; }
+.ms-focus-clock .ms-focus-actions { margin: 0; }
+@media(max-width:640px) {
+ .ms-focus-toolbar { justify-content: center; }
+ .ms-focus-toolbar .ms-focus-style-picker { width: min(100%,220px); }
+ .ms-focus-clock .ms-focus-timer-layout { grid-template-columns: minmax(0,1fr); gap: 6px; }
+ .ms-focus-clock .ms-focus-duration { width: min(100%,220px); }
+ .ms-focus-room .ms-focus-clock { padding: 14px; }
+}
+
+.ms-focus-clock .ms-focus-timer-layout { grid-template-columns: minmax(0,1fr); gap: 6px; justify-items: center; }
+.ms-focus-clock .ms-focus-duration { width: min(100%,220px); }
+.ms-focus-clock .ms-focus-context { grid-template-columns: minmax(0,1fr); width: min(100%,360px); }
+
+.ms-focus-clock .ms-focus-visual.classic { gap: 8px; }
+.ms-focus-clock .ms-focus-visual.classic > .ms-focus-time { font-size: 26px; line-height: 1.15; letter-spacing: -.5px; }
+.ms-focus-clock .ms-focus-visual.classic .ms-focus-analog { opacity: .85; }

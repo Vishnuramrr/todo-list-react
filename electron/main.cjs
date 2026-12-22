@@ -10,7 +10,8 @@ function createWindow() {
     height: 800,
     minWidth: 800,
     minHeight: 600,
-    title: "Daily Task Manager",
+    title: "MySpace",
+    icon: path.join(__dirname, app.isPackaged ? "../dist/myspace.ico" : "../public/myspace.ico"),
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false

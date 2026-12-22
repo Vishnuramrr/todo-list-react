@@ -1,0 +1,7 @@
+.ms-render-recovery { width:100%; max-width:720px; padding:28px; margin:24px auto; border:1px solid var(--border,#e8e9ef); border-radius:16px; background:var(--surface,#fff); color:var(--text,#242635); overflow-wrap:anywhere; box-sizing:border-box; }
+.ms-app-recovery { margin:clamp(16px,10vh,100px) auto; }
+.ms-render-recovery h1 { font-size:24px; line-height:1.4; letter-spacing:-.5px; margin:16px 0 10px; }
+.ms-render-recovery p { font-size:13px; line-height:1.8; color:var(--muted,#59667e); }
+.ms-render-recovery button { min-height:42px; margin-top:10px; }
+.ms-recovery-symbol { display:grid; place-items:center; width:40px; height:40px; border-radius:12px; font-size:24px; background:var(--amber-soft,#fcf4e5); color:var(--amber,#855f1c); }
+@media(max-width:500px) { .ms-render-recovery { padding:20px; } .ms-app-recovery { max-width:calc(100% - 28px); } .ms-render-recovery h1 { font-size:21px; } }

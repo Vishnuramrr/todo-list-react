@@ -1,0 +1,19 @@
+:root, .app {
+  --font-sans: Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  --bg: #f7f8fb; --surface: #ffffff; --surface-alt: #f5f6fa;
+  --sidebar: #f0f1f6; --text: #242635; --muted: #737687; --faint: #9699a9;
+  --border: #e8e9ef; --accent: #7661d8; --accent-strong: #654eca; --accent-soft: #efebfc;
+  --green: #288367; --green-soft: #eaf7f1; --amber: #a57624; --amber-soft: #fcf4e5;
+  --red: #be5161; --red-soft: #fbebee;
+  --radius: 14px; --shadow: 0 3px 16px #27304b05; --transition: 160ms ease;
+  color-scheme: light;
+}
+.app.dark {
+  --bg: #151619; --surface: #1c1d22; --surface-alt: #24252c;
+  --sidebar: #191a1f; --text: #eeedf3; --muted: #a09eaf; --faint: #777584;
+  --border: #2c2d35; --accent: #b09af6; --accent-strong: #9478e5; --accent-soft: #30293f;
+  --green: #7ac9ab; --green-soft: #20372f; --amber: #e0b46b; --amber-soft: #382f21;
+  --red: #ee98a8; --red-soft: #39262d;
+  --shadow: 0 3px 16px #00000009;
+  color-scheme: dark;
+}

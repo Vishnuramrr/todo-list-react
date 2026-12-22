@@ -1,0 +1,8 @@
+[
+  {"id": "sample-1", "title": "Practise Python variables", "priority": "High", "completed": true, "deadline": "2026-11-25"},
+  {"id": "sample-2", "title": "Read about dictionaries", "priority": "Medium", "completed": false, "deadline": "2026-11-26"},
+  {"id": "sample-3", "title": "Write a filtering function", "priority": "High", "completed": false, "deadline": "2026-11-28"},
+  {"id": "sample-4", "title": "Review CSV output", "priority": "Low", "completed": false, "deadline": "2026-11-30"},
+  {"id": "sample-5", "title": "Learn tuples and sets", "priority": "Medium", "completed": true, "deadline": null},
+  {"id": "sample-6", "title": "Plan the next learning session", "priority": "Low", "completed": false, "deadline": null}
+]

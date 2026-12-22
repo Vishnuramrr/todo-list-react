@@ -1,0 +1,76 @@
+/* Distinct, theme-aware panels for actual tasks, deadlines and activity. */
+.workspace-dashboard .ms-today-widget { --panel-color:var(--color-green); --panel-soft:var(--green-soft); }
+.workspace-dashboard .ms-upcoming-widget { --panel-color:var(--sky); --panel-soft:var(--sky-soft); }
+.workspace-dashboard .ms-activity-widget { --panel-color:var(--accent); --panel-soft:var(--accent-soft); }
+.ms-app.dark .ms-today-widget { --panel-color:#72dfc9; }
+.workspace-dashboard :is(.ms-today-widget,.ms-upcoming-widget,.ms-activity-widget) { position:relative; border-color:color-mix(in srgb,var(--panel-color) 25%,var(--border)); }
+.ms-app[data-cards='soft'] .workspace-dashboard :is(.ms-today-widget,.ms-upcoming-widget,.ms-activity-widget) { box-shadow:0 8px 30px color-mix(in srgb,var(--panel-color) 6%,transparent); }
+.workspace-dashboard .ms-widget > .ms-panel-heading { margin:-22px -22px 18px; padding:17px 22px; min-height:70px; gap:12px; border-radius:var(--radius) var(--radius) 0 0; border-bottom:1px solid color-mix(in srgb,var(--panel-color) 18%,var(--border)); background:linear-gradient(100deg,var(--panel-soft),transparent); }
+.workspace-dashboard .ms-panel-heading h2 { min-width:0; font-size:15px; gap:10px; }
+.ms-panel-icon { width:35px; height:35px; display:grid; place-items:center; flex-shrink:0; border-radius:11px; color:var(--panel-color); background:color-mix(in srgb,var(--panel-color) 12%,var(--surface)); border:1px solid color-mix(in srgb,var(--panel-color) 20%,transparent); box-shadow:inset 0 1px 0 #ffffff18; }
+.workspace-dashboard .ms-panel-heading .ms-count { color:var(--panel-color); background:color-mix(in srgb,var(--panel-color) 10%,var(--surface)); }
+.workspace-dashboard .ms-panel-heading > .ms-hint { padding:5px 8px; border:1px solid var(--border); border-radius:20px; background:var(--surface); font-size:10px; white-space:nowrap; }
+.workspace-dashboard .ms-panel-heading > svg { color:var(--panel-color); }
+.workspace-dashboard .ms-panel-empty { min-height:190px; display:grid; grid-template-columns:130px minmax(0,1fr); gap:18px; padding:20px 18px; margin:6px 0; border:1px dashed color-mix(in srgb,var(--panel-color) 30%,var(--border)); border-radius:14px; background:radial-gradient(ellipse at 0 35%,var(--panel-soft),transparent 80%); text-align:start; }
+.ms-empty-art { width:130px; max-width:100%; display:block; justify-self:center; }
+.workspace-dashboard .ms-empty-copy { min-width:0; }
+.workspace-dashboard .ms-empty-copy h3 { color:var(--text); font-size:16px; font-weight:650; line-height:1.5; margin:0 0 7px; }
+.workspace-dashboard .ms-empty-copy p { font-size:12px; color:var(--muted); line-height:1.8; margin:0; }
+.workspace-dashboard .ms-empty-copy .ms-text-button { margin-top:13px; gap:8px; padding:7px 11px; min-height:36px; border:1px solid color-mix(in srgb,var(--panel-color) 22%,var(--border)); border-radius:9px; background:var(--surface); color:var(--panel-color); }
+.workspace-dashboard .ms-today-widget .ms-add-row { justify-content:center; gap:9px; min-height:44px; padding:11px 14px; margin-top:16px; border:1px dashed color-mix(in srgb,var(--panel-color) 35%,var(--border)); border-radius:10px; color:var(--panel-color); background:var(--panel-soft); }
+.workspace-dashboard .dashboard-today-list { display:grid; gap:9px; }
+.workspace-dashboard .dashboard-today-list li { position:relative; gap:12px; padding:13px 12px; border:1px solid var(--border); border-radius:12px; background:var(--surface-alt); min-height:56px; }
+.workspace-dashboard .dashboard-today-list li::before { content:''; position:absolute; left:-1px; top:15px; bottom:15px; width:3px; border-radius:3px; background:var(--sky); }
+.workspace-dashboard .dashboard-today-list li[data-priority='high']::before { background:var(--red); }
+.workspace-dashboard .dashboard-today-list li[data-priority='medium']::before { background:var(--amber); }
+.workspace-dashboard .dashboard-today-list input { width:18px; height:18px; margin:0; accent-color:var(--panel-color); }
+.workspace-dashboard :is(.dashboard-today-list,.ms-upcoming-list) .ms-task-title { display:flex; align-items:center; justify-content:space-between; gap:9px; text-align:start; padding:3px 0; }
+.workspace-dashboard :is(.dashboard-today-list,.ms-upcoming-list) .ms-task-title > span { overflow-wrap:anywhere; min-width:0; }
+.workspace-dashboard :is(.dashboard-today-list,.ms-upcoming-list) .ms-task-title > svg { flex-shrink:0; color:var(--faint); }
+.workspace-dashboard .ms-upcoming-list { display:grid; gap:10px; }
+.workspace-dashboard .ms-upcoming-list li { padding:12px; min-height:74px; border:1px solid var(--border); border-radius:12px; background:var(--surface-alt); gap:13px; }
+.workspace-dashboard .ms-upcoming-list li:last-child { border:1px solid var(--border); }
+.workspace-dashboard .ms-upcoming-list .ms-date-tile { position:relative; width:48px; min-height:51px; border:1px solid color-mix(in srgb,var(--panel-color) 25%,transparent); border-radius:11px; background:var(--panel-soft); color:var(--panel-color); }
+.workspace-dashboard .ms-upcoming-list .ms-date-tile strong { font-size:20px; }
+.workspace-dashboard .ms-upcoming-list .ms-date-tile span { font-size:9px; font-weight:650; letter-spacing:.7px; color:var(--panel-color); }
+.ms-upcoming-copy { flex:1; min-width:0; }
+.ms-upcoming-copy .ms-task-title { width:100%; }
+.ms-upcoming-copy time { display:block; margin-top:4px; font-size:11px; color:var(--muted); }
+.workspace-dashboard .ms-activity-list li { position:relative; gap:12px; padding:0 0 13px; align-items:flex-start; }
+.workspace-dashboard .ms-activity-list li:not(:last-child)::after { content:''; position:absolute; left:17px; top:39px; bottom:4px; width:1px; background:color-mix(in srgb,var(--panel-color) 25%,var(--border)); }
+.workspace-dashboard .ms-activity-list .ms-activity-dot { width:35px; height:35px; margin-top:8px; flex-shrink:0; border:1px solid color-mix(in srgb,var(--panel-color) 22%,transparent); }
+.workspace-dashboard .ms-activity-copy { flex:1; min-width:0; padding:10px 13px; border:1px solid var(--border); border-radius:12px; background:var(--surface-alt); }
+.workspace-dashboard .ms-activity-type { display:inline-block; color:var(--panel-color); font-size:10px; font-weight:650; padding:2px 7px; border-radius:20px; background:var(--panel-soft); margin-bottom:4px; }
+.workspace-dashboard .ms-activity-type[data-action='Completed'] { color:var(--color-green); background:var(--green-soft); }
+.ms-app.dark .workspace-dashboard .ms-activity-type[data-action='Completed'] { color:var(--green); }
+.workspace-dashboard .ms-activity-type[data-action='Deleted'] { color:var(--red); background:var(--red-soft); }
+.workspace-dashboard .ms-activity-copy p { color:var(--text); font-size:13px; font-weight:550; line-height:1.6; margin:0 0 4px; }
+.workspace-dashboard .ms-activity-copy time { font-size:11px; line-height:1.6; color:var(--muted); }
+.ms-app[data-cards='flat'] .workspace-dashboard .ms-panel-heading { background:transparent; }
+.ms-app[data-cards='flat'] .workspace-dashboard .ms-panel-empty { background:transparent; }
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+  .workspace-dashboard :is(.dashboard-today-list,.ms-upcoming-list) li { transition:border-color 160ms ease,translate 160ms ease; }
+  .workspace-dashboard :is(.dashboard-today-list,.ms-upcoming-list) li:hover { border-color:var(--panel-color); translate:0 -1px; }
+}
+@media(max-width:760px) {
+  .workspace-dashboard .ms-widget > .ms-panel-heading { margin:-18px -18px 16px; padding:14px 18px; min-height:65px; }
+  .workspace-dashboard .ms-panel-empty { grid-template-columns:105px minmax(0,1fr); padding:18px 14px; gap:14px; }
+  .ms-empty-art { width:105px; }
+}
+@media(max-width:500px) {
+  .workspace-dashboard .ms-widget > .ms-panel-heading { flex-wrap:wrap; gap:10px; }
+  .workspace-dashboard .ms-panel-heading h2 { font-size:14px; gap:8px; }
+  .workspace-dashboard .ms-panel-empty { grid-template-columns:minmax(0,1fr); gap:9px; text-align:center; }
+  .ms-empty-art { width:120px; }
+  .workspace-dashboard .ms-empty-copy h3 { font-size:15px; }
+  .workspace-dashboard .ms-upcoming-list li { flex-wrap:wrap; }
+  .workspace-dashboard .ms-upcoming-list .ms-priority { margin-inline-start:auto; }
+  .workspace-dashboard .dashboard-today-list li { flex-wrap:wrap; }
+  .workspace-dashboard .dashboard-today-list .ms-task-title { flex-basis:calc(100% - 35px); }
+  .workspace-dashboard .dashboard-today-list .ms-priority { margin-inline-start:30px; }
+}
+@media(forced-colors:active) {
+  .workspace-dashboard :is(.ms-panel-empty,.dashboard-today-list li,.ms-upcoming-list li,.ms-activity-copy) { border-color:CanvasText; }
+  .ms-empty-art { display:none; }
+  .workspace-dashboard .ms-panel-empty { grid-template-columns:1fr; }
+}

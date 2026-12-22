@@ -1,0 +1,5 @@
+.ms-time-windows { margin:16px 0; font-size:12px; color:var(--text); }
+.ms-time-windows summary { cursor:pointer; font-weight:600; }
+.ms-time-windows ul { list-style:none; display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; padding:0; }
+.ms-time-windows li { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:9px; border:1px solid var(--border); border-radius:8px; background:var(--surface-alt); font-size:11px; }
+.ms-time-windows li span { color:var(--muted); }

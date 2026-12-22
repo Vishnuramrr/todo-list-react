@@ -1,0 +1,5 @@
+.ms-plan-event-conflicts { border:1px solid var(--border); border-radius:8px; padding:14px; margin:18px 0; overflow-wrap:anywhere; }
+.ms-plan-event-conflicts h3 { font-size:13px; margin:0 0 12px; }
+.ms-plan-event-conflicts > ul { max-height:260px; overflow:auto; }
+.ms-plan-event-conflicts ul { padding-left:18px; font-size:12px; line-height:1.7; }
+.ms-plan-event-conflicts li { margin:7px 0; }

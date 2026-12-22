@@ -1,1369 +1,193 @@
+import RenderBoundary from './components/ui/RenderBoundary'
+import ConnectionSetupNotice from './components/auth/ConnectionSetupNotice'
+import { connectionUnavailable } from './lib/supabase'
+import { useSettingsDraftGuard } from './hooks/useSettingsDraftGuard'
+import LanguagePicker from './components/ui/LanguagePicker'
+import { LanguageProvider } from './components/ui/LanguageProvider'
+import { translate } from './lib/i18n'
 import { useCallback, useEffect, useRef, useState } from 'react'
-
-import { supabase } from './lib/supabase'
-
-import {
-  getLocalTasks,
-  saveLocalTask,
-  deleteLocalTask,
-  addToSyncQueue,
-  getSyncQueue,
-  removeFromSyncQueue,
-} from './lib/db'
-
+import { useAuth } from './hooks/useAuth'
+import { useGreetingThought } from './hooks/useGreetingThought'
+import { usePlayfulMotion } from './hooks/usePlayfulMotion'
+import { useTasks } from './hooks/useTasks'
+import { usePreferences } from './hooks/usePreferences'
+import { useSystemTheme } from './hooks/useSystemTheme'
+import { usePersonal } from './hooks/usePersonal'
+import { useProgress } from './hooks/useProgress'
+import HabitReminderAlert from './components/habits/HabitReminderAlert'
+import { useNotifications } from './hooks/useNotifications'
+import { usePlanning } from './hooks/usePlanning'
+import { useViewSession } from './hooks/useViewSession'
+import { formatFocus } from './lib/personal'
+import { themeStyle } from './lib/preferences'
+import AuthScreen from './components/auth/AuthScreen'
+import Sidebar from './components/sidebar/Sidebar'
+import Dashboard from './components/dashboard/Dashboard'
+import TaskManager from './components/tasks/TaskManager'
+import HabitsPage from './components/habits/HabitsPage'
+import SmartCalendar from './components/calendar/SmartCalendar'
+import FocusRoom from './components/focus/FocusRoom'
+import JournalPage from './components/journal/JournalPage'
+import WorkspacePage from './components/workspace/WorkspacePage'
+import DailyPlanner from './components/planning/DailyPlanner'
+import TaskEditor from './components/tasks/TaskEditor'
+import PreferencesHub from './components/settings/PreferencesHub'
+import { Dialog, ConfirmDialog } from './components/ui/Dialog'
+import SignOutDialog from './components/auth/SignOutDialog'
+import PwaUpdateNotice from './components/ui/PwaUpdateNotice'
+import Icon from './components/ui/Icon'
 import './App.css'
-
-const isLocalTask = (id) =>
-  typeof id === 'string' && id.startsWith('local-')
-
-const createLocalId = () =>
-  `local-${globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`}`
-
-function App() {
-  const [user, setUser] = useState(null)
-  const [authLoading, setAuthLoading] = useState(true)
-  const [tasksLoading, setTasksLoading] = useState(false)
-
-  const [authMode, setAuthMode] = useState('login')
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [newPassword, setNewPassword] = useState('')
-  const [authMessage, setAuthMessage] = useState('')
-  const [authError, setAuthError] = useState('')
-  const [authSubmitting, setAuthSubmitting] = useState(false)
-
-  const [tasks, setTasks] = useState([])
-  const [taskInput, setTaskInput] = useState('')
-  const [priority, setPriority] = useState('Medium')
-  const [deadline, setDeadline] = useState('')
-  const [search, setSearch] = useState('')
-  const [filter, setFilter] = useState('All')
-
-  const [darkMode, setDarkMode] = useState(
-    () => localStorage.getItem('react-todo-theme') === 'dark'
-  )
-
-  const [taskError, setTaskError] = useState('')
-  const [taskSubmitting, setTaskSubmitting] = useState(false)
-  const [isOnline, setIsOnline] = useState(navigator.onLine)
-  const [syncing, setSyncing] = useState(false)
-  const [pendingSyncCount, setPendingSyncCount] = useState(0)
-
-  const syncInProgress = useRef(false)
-
-  // --------------------------------------------------
-  // Authentication session
-  // --------------------------------------------------
-
-  useEffect(() => {
-    let mounted = true
-
-    async function checkSession() {
-      const { data, error } = await supabase.auth.getSession()
-
-      if (!mounted) return
-
-      if (error) {
-        setAuthError(error.message)
-      }
-
-      setUser(data.session?.user ?? null)
-      setAuthLoading(false)
-    }
-
-    checkSession()
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((event, session) => {
-      setUser(session?.user ?? null)
-
-      if (event === 'PASSWORD_RECOVERY') {
-        setAuthMode('reset')
-        setAuthMessage('')
-        setAuthError('')
-      }
-
-      setAuthLoading(false)
-    })
-
-    return () => {
-      mounted = false
-      subscription.unsubscribe()
-    }
-  }, [])
-
-  // --------------------------------------------------
-  // Theme preference
-  // --------------------------------------------------
-
-  useEffect(() => {
-    localStorage.setItem(
-      'react-todo-theme',
-      darkMode ? 'dark' : 'light'
-    )
-  }, [darkMode])
-
-  // --------------------------------------------------
-  // Sync pending local changes with Supabase
-  // --------------------------------------------------
-
-  const syncPendingOperations = useCallback(async () => {
-    if (!user || !navigator.onLine || syncInProgress.current) {
-      return
-    }
-
-    syncInProgress.current = true
-    setSyncing(true)
-
-    try {
-      const queue = await getSyncQueue(user.id)
-
-      for (const operation of queue) {
-        let syncError = null
-
-        if (operation.type === 'upsert') {
-          const task = operation.task
-
-          const taskData = {
-            user_id: user.id,
-            title: task.title,
-            priority: task.priority,
-            deadline: task.deadline || null,
-            completed: task.completed,
-          }
-
-          if (isLocalTask(operation.task_id)) {
-            // New offline task: let Supabase generate its own ID.
-            const { data, error } = await supabase
-              .from('tasks')
-              .insert(taskData)
-              .select()
-              .single()
-
-            syncError = error
-
-            if (!error && data) {
-              await deleteLocalTask(operation.task_id)
-              await saveLocalTask(data)
-
-              setTasks((current) =>
-                current.map((item) =>
-                  item.id === operation.task_id ? data : item
-                )
-              )
-            }
-          } else {
-            // Existing cloud task: update it.
-            const { data, error } = await supabase
-              .from('tasks')
-              .update(taskData)
-              .eq('id', operation.task_id)
-              .eq('user_id', user.id)
-              .select()
-              .maybeSingle()
-
-            syncError = error
-
-            if (!error && data) {
-              await saveLocalTask(data)
-
-              setTasks((current) =>
-                current.map((item) =>
-                  item.id === operation.task_id ? data : item
-                )
-              )
-            }
-
-            if (!error && !data) {
-              syncError = new Error(
-                'Task was not found in the cloud. The pending change was kept.'
-              )
-            }
-          }
-        }
-
-        if (operation.type === 'delete') {
-          if (!isLocalTask(operation.task_id)) {
-            const { error } = await supabase
-              .from('tasks')
-              .delete()
-              .eq('id', operation.task_id)
-              .eq('user_id', user.id)
-
-            syncError = error
-          }
-        }
-
-        // Keep failed operations in the queue for a later retry.
-        if (syncError) {
-          console.error('Sync failed:', syncError)
-          break
-        }
-
-        await removeFromSyncQueue(operation.queueId)
-      }
-
-      const remaining = await getSyncQueue(user.id)
-      setPendingSyncCount(remaining.length)
-    } catch (error) {
-      console.error('Sync error:', error)
-    } finally {
-      syncInProgress.current = false
-      setSyncing(false)
-    }
-  }, [user])
-    // --------------------------------------------------
-  // Load local tasks and cloud tasks
-  // --------------------------------------------------
-
-  useEffect(() => {
-    if (!user) {
-      setTasks([])
-      setPendingSyncCount(0)
-      return
-    }
-
-    let active = true
-
-    async function loadTasks() {
-      setTasksLoading(true)
-      setTaskError('')
-
-      try {
-        // Always load this user's local tasks first.
-        const localTasks = await getLocalTasks(user.id)
-
-        if (!active) return
-
-        if (!navigator.onLine) {
-          setTasks(localTasks)
-
-          const queue = await getSyncQueue(user.id)
-          setPendingSyncCount(queue.length)
-          setTasksLoading(false)
-          return
-        }
-
-        // Then get the latest cloud data.
-        const { data, error } = await supabase
-          .from('tasks')
-          .select('*')
-          .eq('user_id', user.id)
-          .order('created_at', { ascending: false })
-
-        if (!active) return
-
-        if (error) {
-          // If the cloud request fails, continue with local data.
-          setTasks(localTasks)
-
-          setTaskError(
-            `Could not connect to cloud. Showing local tasks: ${error.message}`
-          )
-
-          const queue = await getSyncQueue(user.id)
-          setPendingSyncCount(queue.length)
-          setTasksLoading(false)
-          return
-        }
-
-        const queue = await getSyncQueue(user.id)
-
-        const pendingUpserts = new Map()
-        const pendingDeletes = new Set()
-
-        queue.forEach((operation) => {
-          if (operation.type === 'upsert') {
-            pendingUpserts.set(
-              String(operation.task_id),
-              operation.task
-            )
-
-            pendingDeletes.delete(String(operation.task_id))
-          }
-
-          if (operation.type === 'delete') {
-            pendingDeletes.add(String(operation.task_id))
-            pendingUpserts.delete(String(operation.task_id))
-          }
-        })
-
-        // Cache the latest cloud tasks locally.
-        for (const cloudTask of data ?? []) {
-          await saveLocalTask(cloudTask)
-        }
-
-        const mergedTasks = new Map()
-
-        ;(data ?? []).forEach((task) => {
-          mergedTasks.set(String(task.id), task)
-        })
-
-        // Apply pending local changes on top of cloud data.
-        pendingDeletes.forEach((id) => {
-          mergedTasks.delete(id)
-        })
-
-        pendingUpserts.forEach((task, id) => {
-          mergedTasks.set(id, task)
-        })
-
-        if (!active) return
-
-        setTasks(Array.from(mergedTasks.values()))
-        setPendingSyncCount(queue.length)
-
-        setTasksLoading(false)
-
-        // Try syncing any pending changes.
-        syncPendingOperations()
-      } catch (error) {
-        console.error('Task loading error:', error)
-
-        if (active) {
-          setTaskError(`Could not load tasks: ${error.message}`)
-          setTasksLoading(false)
-        }
-      }
-    }
-
-    loadTasks()
-
-    return () => {
-      active = false
-    }
-  }, [user?.id, syncPendingOperations])
-
-  // --------------------------------------------------
-  // Keep the app updated when internet changes
-  // --------------------------------------------------
-
-  useEffect(() => {
-    const handleOnline = () => {
-      setIsOnline(true)
-
-      if (user) {
-        syncPendingOperations()
-      }
-    }
-
-    const handleOffline = () => {
-      setIsOnline(false)
-    }
-
-    const handleVisibility = () => {
-      if (
-        document.visibilityState === 'visible' &&
-        navigator.onLine &&
-        user
-      ) {
-        syncPendingOperations()
-      }
-    }
-
-    window.addEventListener('online', handleOnline)
-    window.addEventListener('offline', handleOffline)
-
-    document.addEventListener('visibilitychange', handleVisibility)
-
-    return () => {
-      window.removeEventListener('online', handleOnline)
-      window.removeEventListener('offline', handleOffline)
-
-      document.removeEventListener(
-        'visibilitychange',
-        handleVisibility
-      )
-    }
-  }, [user, syncPendingOperations])
-
-  // --------------------------------------------------
-  // Add or replace a pending operation for one task
-  // --------------------------------------------------
-
-  async function queueTaskUpsert(task) {
-    const existing = await getSyncQueue(user.id)
-
-    // Coalesce changes so an offline add followed by edits
-    // becomes one latest upsert operation.
-    for (const operation of existing) {
-      if (String(operation.task_id) === String(task.id)) {
-        await removeFromSyncQueue(operation.queueId)
-      }
-    }
-
-    await addToSyncQueue({
-      user_id: user.id,
-      task_id: task.id,
-      type: 'upsert',
-      task,
-    })
-
-    const updatedQueue = await getSyncQueue(user.id)
-    setPendingSyncCount(updatedQueue.length)
-  }
-
-  async function queueTaskDelete(taskId) {
-    const existing = await getSyncQueue(user.id)
-
-    for (const operation of existing) {
-      if (String(operation.task_id) === String(taskId)) {
-        await removeFromSyncQueue(operation.queueId)
-      }
-    }
-
-    // A local-only task has never been inserted into Supabase.
-    // Deleting it locally is enough.
-    if (!isLocalTask(taskId)) {
-      await addToSyncQueue({
-        user_id: user.id,
-        task_id: taskId,
-        type: 'delete',
-      })
-    }
-
-    const updatedQueue = await getSyncQueue(user.id)
-    setPendingSyncCount(updatedQueue.length)
-  }
-
-  // --------------------------------------------------
-  // Login and Signup
-  // --------------------------------------------------
-
-  async function handleAuth(e) {
-    e.preventDefault()
-
-    setAuthMessage('')
-    setAuthError('')
-
-    const cleanEmail = email.trim()
-
-    if (!cleanEmail || !password) {
-      setAuthError('Please enter your email and password.')
-      return
-    }
-
-    if (password.length < 6) {
-      setAuthError('Password must contain at least 6 characters.')
-      return
-    }
-
-    setAuthSubmitting(true)
-
-    try {
-      if (authMode === 'signup') {
-        const { data, error } = await supabase.auth.signUp({
-          email: cleanEmail,
-          password,
-        })
-
-        if (error) throw error
-
-        if (data.session) {
-          setAuthMessage('Account created successfully!')
-        } else {
-          setAuthMessage(
-            'Account created! Please check your email and confirm your account before logging in.'
-          )
-        }
-      } else {
-        const { error } = await supabase.auth.signInWithPassword({
-          email: cleanEmail,
-          password,
-        })
-
-        if (error) throw error
-      }
-    } catch (error) {
-      setAuthError(error.message)
-    } finally {
-      setAuthSubmitting(false)
-    }
-  }
-
-  // --------------------------------------------------
-  // Forgot Password
-  // --------------------------------------------------
-
-  async function handleForgotPassword(e) {
-    e.preventDefault()
-
-    setAuthMessage('')
-    setAuthError('')
-
-    const cleanEmail = email.trim()
-
-    if (!cleanEmail) {
-      setAuthError('Please enter your email address.')
-      return
-    }
-
-    setAuthSubmitting(true)
-
-    try {
-      const { error } = await supabase.auth.resetPasswordForEmail(
-        cleanEmail,
-        {
-          redirectTo: window.location.origin,
-        }
-      )
-
-      if (error) throw error
-
-      setAuthMessage(
-        'Password reset link sent! Please check your email.'
-      )
-    } catch (error) {
-      setAuthError(error.message)
-    } finally {
-      setAuthSubmitting(false)
-    }
-  }
-
-  // --------------------------------------------------
-  // Reset Password
-  // --------------------------------------------------
-
-  async function handleResetPassword(e) {
-    e.preventDefault()
-
-    setAuthMessage('')
-    setAuthError('')
-
-    if (newPassword.length < 6) {
-      setAuthError('Password must contain at least 6 characters.')
-      return
-    }
-
-    setAuthSubmitting(true)
-
-    try {
-      const { error } = await supabase.auth.updateUser({
-        password: newPassword,
-      })
-
-      if (error) throw error
-
-      await supabase.auth.signOut()
-
-      setNewPassword('')
-      setPassword('')
-      setAuthMode('login')
-
-      setAuthMessage(
-        'Password updated successfully! Please login with your new password.'
-      )
-    } catch (error) {
-      setAuthError(error.message)
-    } finally {
-      setAuthSubmitting(false)
-    }
-  }
-
-  // --------------------------------------------------
-  // Logout
-  // --------------------------------------------------
-
-  async function handleLogout() {
-    setAuthError('')
-
-    const { error } = await supabase.auth.signOut()
-
-    if (error) {
-      setAuthError(error.message)
-    }
-  }
-    // --------------------------------------------------
-  // Add task - works online and offline
-  // --------------------------------------------------
-
-  async function addTask(e) {
-    e.preventDefault()
-
-    const title = taskInput.trim()
-
-    if (!title || !user || taskSubmitting) return
-
-    setTaskSubmitting(true)
-    setTaskError('')
-
-    try {
-      const newTask = {
-        id: createLocalId(),
-        user_id: user.id,
-        title,
-        priority,
-        deadline: deadline || null,
-        completed: false,
-        created_at: new Date().toISOString(),
-      }
-
-      // Save locally first.
-      await saveLocalTask(newTask)
-      await queueTaskUpsert(newTask)
-
-      setTasks((current) => [newTask, ...current])
-
-      setTaskInput('')
-      setPriority('Medium')
-      setDeadline('')
-
-      // If online, sync immediately.
-      if (navigator.onLine) {
-        await syncPendingOperations()
-      }
-    } catch (error) {
-      setTaskError(`Could not save task locally: ${error.message}`)
-    } finally {
-      setTaskSubmitting(false)
-    }
-  }
-
-  // --------------------------------------------------
-  // Toggle task completion - online and offline
-  // --------------------------------------------------
-
-  async function toggleTask(id) {
-    const task = tasks.find((item) => item.id === id)
-
-    if (!task || !user) return
-
-    setTaskError('')
-
-    try {
-      const updatedTask = {
-        ...task,
-        completed: !task.completed,
-      }
-
-      await saveLocalTask(updatedTask)
-      await queueTaskUpsert(updatedTask)
-
-      setTasks((current) =>
-        current.map((item) =>
-          item.id === id ? updatedTask : item
-        )
-      )
-
-      if (navigator.onLine) {
-        await syncPendingOperations()
-      }
-    } catch (error) {
-      setTaskError(`Could not update task: ${error.message}`)
-    }
-  }
-
-  // --------------------------------------------------
-  // Delete task - online and offline
-  // --------------------------------------------------
-
-  async function deleteTask(id) {
-    if (!user) return
-
-    setTaskError('')
-
-    try {
-      await deleteLocalTask(id)
-      await queueTaskDelete(id)
-
-      setTasks((current) =>
-        current.filter((task) => task.id !== id)
-      )
-
-      if (navigator.onLine) {
-        await syncPendingOperations()
-      }
-    } catch (error) {
-      setTaskError(`Could not delete task: ${error.message}`)
-    }
-  }
-
-  // --------------------------------------------------
-  // Edit task - online and offline
-  // --------------------------------------------------
-
-  async function editTask(task) {
-    if (!user) return
-
-    const title = window.prompt('Edit task name:', task.title)
-
-    if (title === null || !title.trim()) return
-
-    const newPriority = window.prompt(
-      'Priority: High, Medium, or Low',
-      task.priority
-    )
-
-    if (newPriority === null) return
-
-    const validPriority = ['High', 'Medium', 'Low'].find(
-      (value) =>
-        value.toLowerCase() === newPriority.trim().toLowerCase()
-    )
-
-    if (!validPriority) {
-      window.alert('Please enter High, Medium, or Low.')
-      return
-    }
-
-    const newDeadline = window.prompt(
-      'Deadline (YYYY-MM-DD), or leave blank:',
-      task.deadline || ''
-    )
-
-    if (newDeadline === null) return
-
-    setTaskError('')
-
-    try {
-      const updatedTask = {
-        ...task,
-        title: title.trim(),
-        priority: validPriority,
-        deadline: newDeadline.trim() || null,
-      }
-
-      await saveLocalTask(updatedTask)
-      await queueTaskUpsert(updatedTask)
-
-      setTasks((current) =>
-        current.map((item) =>
-          item.id === task.id ? updatedTask : item
-        )
-      )
-
-      if (navigator.onLine) {
-        await syncPendingOperations()
-      }
-    } catch (error) {
-      setTaskError(`Could not edit task: ${error.message}`)
-    }
-  }
-
-  // --------------------------------------------------
-  // Clear completed tasks - online and offline
-  // --------------------------------------------------
-
-  async function clearCompleted() {
-    if (!user) return
-
-    const completedTasks = tasks.filter((task) => task.completed)
-
-    if (completedTasks.length === 0) return
-
-    setTaskError('')
-
-    try {
-      for (const task of completedTasks) {
-        await deleteLocalTask(task.id)
-        await queueTaskDelete(task.id)
-      }
-
-      setTasks((current) =>
-        current.filter((task) => !task.completed)
-      )
-
-      if (navigator.onLine) {
-        await syncPendingOperations()
-      }
-    } catch (error) {
-      setTaskError(
-        `Could not clear completed tasks: ${error.message}`
-      )
-    }
-  }
-
-  // --------------------------------------------------
-  // Task statistics and filters
-  // --------------------------------------------------
-
-  const completedCount = tasks.filter(
-    (task) => task.completed
-  ).length
-
-  const pendingCount = tasks.length - completedCount
-
-  const progress = tasks.length
-    ? Math.round((completedCount / tasks.length) * 100)
-    : 0
-
-  const visibleTasks = tasks.filter((task) => {
-    const matchesSearch = task.title
-      .toLowerCase()
-      .includes(search.toLowerCase())
-
-    const matchesFilter =
-      filter === 'All' ||
-      (filter === 'Pending' && !task.completed) ||
-      (filter === 'Completed' && task.completed)
-
-    return matchesSearch && matchesFilter
-  })
-
-  // --------------------------------------------------
-  // Loading screen
-  // --------------------------------------------------
-
-  if (authLoading) {
-    return (
-      <div className="auth-loading">
-        Checking login session...
-      </div>
-    )
-  }
-
-  // --------------------------------------------------
-  // Forgot Password page
-  // --------------------------------------------------
-
-  if (!user && authMode === 'forgot') {
-    return (
-      <main className={darkMode ? 'app dark' : 'app'}>
-        <div className="auth-card">
-          <h1>Forgot Password 🔐</h1>
-
-          <p className="subtitle">
-            Enter your email to receive a password reset link.
-          </p>
-
-          <form
-            className="auth-form"
-            onSubmit={handleForgotPassword}
-          >
-            <input
-              type="email"
-              placeholder="Email address"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              autoComplete="email"
-              required
-            />
-
-            <button
-              className="add-button"
-              type="submit"
-              disabled={authSubmitting}
-            >
-              {authSubmitting ? 'Sending...' : 'Send Reset Link'}
-            </button>
-          </form>
-
-          {authMessage && (
-            <p className="auth-success">{authMessage}</p>
-          )}
-
-          {authError && (
-            <p className="auth-error">{authError}</p>
-          )}
-
-          <p className="auth-switch">
-            <button
-              type="button"
-              onClick={() => {
-                setAuthMode('login')
-                setAuthMessage('')
-                setAuthError('')
-              }}
-            >
-              Back to Login
-            </button>
-          </p>
-
-          <button
-            className="theme-button"
-            type="button"
-            onClick={() => setDarkMode((value) => !value)}
-          >
-            {darkMode ? '☀️ Light Mode' : '🌙 Dark Mode'}
-          </button>
-        </div>
-      </main>
-    )
-  }
-
-  // --------------------------------------------------
-  // Reset Password page
-  // --------------------------------------------------
-
-  if (authMode === 'reset') {
-    return (
-      <main className={darkMode ? 'app dark' : 'app'}>
-        <div className="auth-card">
-          <h1>Set New Password 🔐</h1>
-
-          <p className="subtitle">
-            Enter your new password.
-          </p>
-
-          <form
-            className="auth-form"
-            onSubmit={handleResetPassword}
-          >
-            <input
-              type="password"
-              placeholder="New password (minimum 6 characters)"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              autoComplete="new-password"
-              minLength={6}
-              required
-            />
-
-            <button
-              className="add-button"
-              type="submit"
-              disabled={authSubmitting}
-            >
-              {authSubmitting ? 'Updating...' : 'Update Password'}
-            </button>
-          </form>
-
-          {authError && (
-            <p className="auth-error">{authError}</p>
-          )}
-        </div>
-      </main>
-    )
-  }
-
-  // --------------------------------------------------
-  // Login and Signup page
-  // --------------------------------------------------
-
-  if (!user) {
-    return (
-      <main className={darkMode ? 'app dark' : 'app'}>
-        <div className="auth-card">
-          <h1>My Daily Task Manager 📝</h1>
-
-          <p className="subtitle">
-            {authMode === 'signup'
-              ? 'Create your account'
-              : 'Welcome back! Please login.'}
-          </p>
-
-          <form className="auth-form" onSubmit={handleAuth}>
-            <input
-              type="email"
-              placeholder="Email address"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              autoComplete="email"
-              required
-            />
-
-            <input
-              type="password"
-              placeholder="Password (minimum 6 characters)"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete={
-                authMode === 'signup'
-                  ? 'new-password'
-                  : 'current-password'
-              }
-              minLength={6}
-              required
-            />
-
-            <button
-              className="add-button"
-              type="submit"
-              disabled={authSubmitting}
-            >
-              {authSubmitting
-                ? 'Please wait...'
-                : authMode === 'signup'
-                  ? 'Sign Up'
-                  : 'Login'}
-            </button>
-          </form>
-
-          {authMode === 'login' && (
-            <p className="auth-switch">
-              <button
-                type="button"
-                onClick={() => {
-                  setAuthMode('forgot')
-                  setAuthMessage('')
-                  setAuthError('')
-                }}
-              >
-                Forgot Password?
-              </button>
-            </p>
-          )}
-
-          {authMessage && (
-            <p className="auth-success">{authMessage}</p>
-          )}
-
-          {authError && (
-            <p className="auth-error">{authError}</p>
-          )}
-
-          <p className="auth-switch">
-            {authMode === 'signup'
-              ? 'Already have an account?'
-              : "Don't have an account?"}{' '}
-
-            <button
-              type="button"
-              onClick={() => {
-                setAuthMode(
-                  authMode === 'signup' ? 'login' : 'signup'
-                )
-                setAuthMessage('')
-                setAuthError('')
-              }}
-            >
-              {authMode === 'signup' ? 'Login' : 'Sign Up'}
-            </button>
-          </p>
-
-          <button
-            className="theme-button"
-            type="button"
-            onClick={() => setDarkMode((value) => !value)}
-          >
-            {darkMode ? '☀️ Light Mode' : '🌙 Dark Mode'}
-          </button>
-        </div>
-      </main>
-    )
-  }
-
-  // --------------------------------------------------
-  // Main Dashboard
-  // --------------------------------------------------
-
-  return (
-    <main className={darkMode ? 'app dark' : 'app'}>
-      <div className="dashboard-shell">
-
-        {/* Sidebar - branding only */}
-
-        <aside className="sidebar">
-          <a className="brand" href="#dashboard">
-            <span className="brand-mark">✓</span>
-
-            <span>
-              My Daily
-              <br />
-              Task Manager
-            </span>
-          </a>
-        </aside>
-
-        {/* Main content */}
-
-        <div className="dashboard-main">
-
-          {/* Header */}
-
-          <header className="dashboard-header">
-            <div className="header-info">
-              <p className="welcome-text">YOUR WORKSPACE</p>
-
-              <h1>My Daily Task Manager</h1>
-
-              <p className="subtitle">
-                Plan your day. Complete your goals.
-              </p>
-
-              <p className="user-email">
-                Logged in as: {user.email}
-              </p>
-
-              <div
-                className={`header-status ${
-                  isOnline ? 'is-online' : 'is-offline'
-                }`}
-              >
-                <span className="status-dot" />
-
-                <span>
-                  {isOnline ? 'Online' : 'Offline'}
-                </span>
-
-                <span className="header-sync-copy">
-                  {syncing
-                    ? '· Syncing...'
-                    : pendingSyncCount > 0
-                      ? `· ${pendingSyncCount} changes waiting`
-                      : '· All changes synced'}
-                </span>
-              </div>
-            </div>
-
-            <div className="header-actions">
-              <button
-                className="theme-button"
-                onClick={() => setDarkMode((value) => !value)}
-                type="button"
-              >
-                {darkMode ? '☀️ Light Mode' : '🌙 Dark Mode'}
-              </button>
-
-              <button
-                className="logout-button"
-                onClick={handleLogout}
-                type="button"
-              >
-                Logout
-              </button>
-            </div>
-          </header>
-
-          {/* Add Task */}
-
-          <form className="task-form panel" onSubmit={addTask}>
-            <input
-              aria-label="Task name"
-              placeholder="What needs to be done?"
-              value={taskInput}
-              onChange={(e) => setTaskInput(e.target.value)}
-              required
-            />
-
-            <select
-              aria-label="Priority"
-              value={priority}
-              onChange={(e) => setPriority(e.target.value)}
-            >
-              <option>High</option>
-              <option>Medium</option>
-              <option>Low</option>
-            </select>
-
-            <input
-              aria-label="Deadline"
-              type="date"
-              value={deadline}
-              onChange={(e) => setDeadline(e.target.value)}
-            />
-
-            <button
-              className="add-button"
-              type="submit"
-              disabled={taskSubmitting}
-            >
-              {taskSubmitting ? 'Saving...' : '+ Add Task'}
-            </button>
-          </form>
-
-          {taskError && (
-            <p className="auth-error">{taskError}</p>
-          )}
-
-          {/* Statistics - exactly three cards */}
-
-          <section className="stats">
-            <div className="stat">
-              <strong>{tasks.length}</strong>
-              <span>Total Tasks</span>
-            </div>
-
-            <div className="stat stat-pending">
-              <strong>{pendingCount}</strong>
-              <span>Pending</span>
-            </div>
-
-            <div className="stat stat-completed">
-              <strong>{completedCount}</strong>
-              <span>Completed</span>
-            </div>
-          </section>
-
-          {/* Overview */}
-
-          <div className="overview-row">
-
-            {/* Overall Progress - only one */}
-
-            <section className="progress-section panel">
-              <div className="progress-label">
-                <span>Overall Progress</span>
-                <strong>{progress}%</strong>
-              </div>
-
-              <div
-                className="progress-track"
-                role="progressbar"
-                aria-label="Overall task completion"
-                aria-valuenow={progress}
-                aria-valuemin={0}
-                aria-valuemax={100}
-              >
-                <div
-                  className="progress-fill"
-                  style={{ width: `${progress}%` }}
-                />
-              </div>
-
-              <p className="progress-description">
-                {completedCount} of {tasks.length} tasks completed
-              </p>
-            </section>
-
-            {/* Today panel */}
-
-            <section className="today-card panel">
-              <span className="today-label">TODAY</span>
-
-              <strong>
-                {new Date().toLocaleDateString('en-US', {
-                  weekday: 'long',
-                })}
-              </strong>
-
-              <span>
-                {new Date().toLocaleDateString('en-US', {
-                  month: 'long',
-                  day: 'numeric',
-                  year: 'numeric',
-                })}
-              </span>
-            </section>
-          </div>
-
-          {/* Search and filters */}
-
-          <section className="task-section panel">
-            <div className="task-section-header">
-              <div>
-                <h2>My Tasks</h2>
-
-                <p>
-                  Manage and track your daily activities.
-                </p>
-              </div>
-            </div>
-
-            <div className="task-controls">
-              <input
-                className="search-input"
-                placeholder="🔎 Search tasks..."
-                aria-label="Search tasks"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-
-              <nav className="filters" aria-label="Task filters">
-                {['All', 'Pending', 'Completed'].map((item) => (
-                  <button
-                    key={item}
-                    className={
-                      filter === item ? 'filter active' : 'filter'
-                    }
-                    onClick={() => setFilter(item)}
-                    type="button"
-                  >
-                    {item}
-                  </button>
-                ))}
-              </nav>
-            </div>
-
-            {/* Task list */}
-
-            <section className="task-list">
-              {tasksLoading ? (
-                <p className="empty-message">
-                  Loading your tasks...
-                </p>
-              ) : visibleTasks.length === 0 ? (
-                <p className="empty-message">
-                  No tasks found. Add a new task!
-                </p>
-              ) : (
-                visibleTasks.map((task) => (
-                  <article className="task-row" key={task.id}>
-                    <input
-                      type="checkbox"
-                      checked={task.completed}
-                      onChange={() => toggleTask(task.id)}
-                      aria-label={`Mark ${task.title} as ${
-                        task.completed ? 'pending' : 'completed'
-                      }`}
-                    />
-
-                    <div className="task-details">
-                      <span
-                        className={
-                          task.completed
-                            ? 'task-title completed'
-                            : 'task-title'
-                        }
-                      >
-                        {task.title}
-                      </span>
-
-                      <div className="task-meta">
-                        <span
-                          className={`priority ${task.priority.toLowerCase()}`}
-                        >
-                          {task.priority} priority
-                        </span>
-
-                        {task.deadline && (
-                          <span className="deadline">
-                            📅 {task.deadline}
-                          </span>
-                        )}
-
-                        {task.completed && (
-                          <span className="done-label">
-                            ✓ Completed
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="task-actions">
-                      <button
-                        className="edit-button"
-                        onClick={() => editTask(task)}
-                        type="button"
-                      >
-                        Edit
-                      </button>
-
-                      <button
-                        className="delete-button"
-                        onClick={() => deleteTask(task.id)}
-                        type="button"
-                      >
-                        Delete
-                      </button>
-                    </div>
-                  </article>
-                ))
-              )}
-            </section>
-
-            {/* Footer */}
-
-            <footer className="footer">
-              <span>
-                {pendingCount} task(s) remaining
-              </span>
-
-              <button
-                className="clear-button"
-                onClick={clearCompleted}
-                type="button"
-                disabled={completedCount === 0}
-              >
-                Clear Completed
-              </button>
-            </footer>
-          </section>
-        </div>
-      </div>
-    </main>
-  )
+import './styles/workspace.css'
+import './styles/personalization.css'
+import './styles/motion.css'
+import './styles/color.css'
+import './styles/refinement.css'
+import './components/dashboard/WidgetPanels.css'
+import './components/dashboard/DashboardLayout.css'
+
+export default function App() {
+  return connectionUnavailable ? <ConnectionSetupNotice/> : <WorkspaceApp/>
 }
 
-export default App
+function WorkspaceApp() {
+  usePlayfulMotion()
+  const auth = useAuth()
+  const settingsGuard = useSettingsDraftGuard(auth.user?.id)
+  const [authLanguage,setAuthLanguage]=useState(()=>{try{const value=sessionStorage.getItem('myspace-auth-language');return ['en','hi'].includes(value)?value:'en'}catch{return 'en'}})
+  useEffect(()=>{try{sessionStorage.setItem('myspace-auth-language',authLanguage)}catch{}},[authLanguage])
+  const greetingThought=useGreetingThought(auth.user?.id)
+  const plannerView=useViewSession(auth.user?.id),calendarView=useViewSession(auth.user?.id)
+  const store = useTasks(auth.user?.id)
+  const preferences = usePreferences(auth.user?.id)
+  const personal = usePersonal(auth.user?.id)
+  useProgress(auth.user?.id, JSON.stringify(store.tasks.map(task=>[task.id,task.completed,task.details?.completedAt,task.localMeta?.remoteId])), JSON.stringify(personal.sessions.map(session=>[session.id,session.outcome,session.recovered])))
+  const notifications = useNotifications(auth.user?.id, JSON.stringify(store.tasks.map(task=>[task.id,task.completed,task.deadline,task.title])), JSON.stringify(personal.sessions.map(session=>[session.id,session.outcome,session.recovered])))
+  const planning = usePlanning(auth.user?.id, JSON.stringify(store.tasks.map(task=>[task.id,task.completed,task.title,task.priority,task.deadline,task.details?.startDate])))
+  const language=auth.user?(preferences.values.workspace.language||'en'):authLanguage
+  useEffect(()=>{if(auth.user&&!preferences.loading&&!preferences.error)setAuthLanguage(language)},[auth.user,preferences.loading,preferences.error,language])
+  const t=(text,values)=>translate(language,text,values)
+  const systemDark = useSystemTheme()
+  const [activePage, setActivePage] = useState('home')
+  const [preferenceSection,setPreferenceSection]=useState('general')
+  const [plannerTarget,setPlannerTarget]=useState(null)
+  const [calendarTarget,setCalendarTarget]=useState(null)
+  useEffect(()=>{
+    if(activePage!=='calendar')setPlannerTarget(null)
+    if(activePage!=='calendar')setCalendarTarget(null)
+  },[activePage])
+  useEffect(()=>{
+    // Read the current session at the event, including drafts in the Calendar tab.
+    const protect=event=>{const session=plannerView.read();if(session?.draft&&JSON.stringify(session.draft)!==session.savedSignature){event.preventDefault();event.returnValue=''}}
+    window.addEventListener('beforeunload',protect)
+    return()=>window.removeEventListener('beforeunload',protect)
+  },[auth.user?.id])
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [authDarkMode, setAuthDarkMode] = useState(() => { try { return localStorage.getItem('react-todo-theme') === 'dark' } catch { return false } })
+  const [themePreview, setThemePreview] = useState(null)
+  const [preferenceError, setPreferenceError] = useState('')
+  const activePreview = themePreview?.owner === auth.user?.id ? themePreview : null
+  const previewTheme = useCallback((next) => setThemePreview(next ? { ...next, owner: auth.user?.id } : null), [auth.user?.id])
+  const theme = activePreview?.theme || preferences.values.theme
+  const darkMode = theme.mode === 'system' ? systemDark : theme.mode === 'dark'
+  const background = activePreview?.image?.id === theme.backgroundId ? activePreview.image.dataUrl : preferences.assets.find((asset) => asset.id === theme.backgroundId)?.dataUrl
+  const displayUser = preferences.values.workspace.displayName ? { ...auth.user, user_metadata: { ...auth.user?.user_metadata, full_name: preferences.values.workspace.displayName } } : auth.user
+  const [search, setSearch] = useState('')
+  const [focusSearch, setFocusSearch] = useState(0)
+  const [editor, setEditor] = useState(null)
+  const [confirm, setConfirm] = useState(null)
+  const [logoutOpen,setLogoutOpen]=useState(false)
+  const owner = useRef(auth.user?.id)
+  useEffect(() => { try { localStorage.setItem('react-todo-theme', authDarkMode ? 'dark' : 'light') } catch { /* auth appearance remains usable */ } }, [authDarkMode])
+  useEffect(() => {
+    if (owner.current !== auth.user?.id) {
+      setActivePage('home');setPreferenceSection('general'); setPlannerTarget(null); setCalendarTarget(null); setMenuOpen(false); setEditor(null); setConfirm(null); setSearch('');  setThemePreview(null); setPreferenceError('');setLogoutOpen(false)
+      owner.current = auth.user?.id
+    }
+  }, [auth.user?.id])
+  useEffect(() => {
+    if (focusSearch) document.querySelector('[data-task-search]')?.focus()
+  }, [focusSearch, activePage])
+  const openSearch = useCallback(() => settingsGuard.request(() => { setActivePage('tasks'); setMenuOpen(false); setFocusSearch((count) => count + 1) }), [settingsGuard.request])
+  useEffect(() => {
+    const handler = (event) => {
+      if (auth.user && !editor && !document.querySelector('dialog[open]') && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault(); openSearch()
+      }
+    }
+    window.addEventListener('keydown', handler)
+    return () => window.removeEventListener('keydown', handler)
+  }, [auth.user, editor, openSearch])
+  if (!auth.user || auth.authLoading || auth.authMode === 'reset') return <LanguageProvider language={authLanguage}><PwaUpdateNotice/><AuthScreen languageControl={<LanguagePicker value={authLanguage} onChange={setAuthLanguage} disabled={auth.authSubmitting}/>} auth={auth} darkMode={authDarkMode} setDarkMode={setAuthDarkMode} /></LanguageProvider>
+  const name = displayUser.user_metadata?.full_name || displayUser.email?.split('@')[0] || 'Friend'
+  const toggleTask = store.toggleTask
+  const setStatus = store.setStatus
+  const saveTask = store.saveTask
+  const taskStore = { ...store, toggleTask, setStatus }
+  const navigate = (page) => {
+    if(page==='notifications')page='preferences'
+    if(page==='achievements'||page==='analytics')page='home'
+    const samePreferences=activePage==='preferences'&&((page==='preferences'&&preferenceSection==='general')||(page==='companion'&&preferenceSection==='general')||(page==='themes'&&preferenceSection==='general'))
+    if(samePreferences||(page===activePage&&!['calendar','preferences'].includes(page))){setMenuOpen(false);return} settingsGuard.request(() => {
+    if(page==='companion'){setPreferenceSection('general');page='preferences'}
+    else if(page==='themes'){setPreferenceSection('general');page='preferences'}
+    else if(page==='preferences')setPreferenceSection('general')
+    // Legacy planner destinations resolve to the embedded planner without replacing drafts.
+    if(page==='planner'){setPlannerTarget(null);setCalendarTarget({owner:auth.user.id,mode:'plan',token:crypto.randomUUID()});page='calendar'}
+    else if(page==='calendar'){setPlannerTarget(null);setCalendarTarget({owner:auth.user.id,mode:'schedule',token:crypto.randomUUID()})}
+    else setPlannerTarget(null)
+    setActivePage(page);setMenuOpen(false)
+  }) }
+  const openPlanner=(id,date,windowOptions)=>settingsGuard.request(()=>{
+    const token=crypto.randomUUID()
+    setPlannerTarget({owner:auth.user.id,id,date,windowOptions,token})
+    setCalendarTarget({owner:auth.user.id,mode:'plan',date,token});setActivePage('calendar');setMenuOpen(false)
+  })
+  const openPlanCalendar=plan=>{
+    setPlannerTarget(null);setCalendarTarget({owner:auth.user.id,mode:'schedule',id:plan.id,date:plan.date,token:crypto.randomUUID()});setActivePage('calendar')
+  }
+
+  const requestLogout=()=>settingsGuard.request(()=>{const session=plannerView.read();if(session?.draft&&JSON.stringify(session.draft)!==session.savedSignature){auth.setAuthError('');setLogoutOpen(true)}else{void auth.handleLogout().catch(failure=>auth.setAuthError(failure.message))}})
+  const create = (date) => setEditor({ task: null, date })
+  const edit = (task) => setEditor({ task })
+  const requestDelete = (task) => setConfirm({ title: 'Delete task?', message: t('“{title}” will be removed from your tasks and synchronized when online.',{title:task.title}), action: () => store.deleteTask(task.id) })
+  const clear = () => setConfirm({ title: 'Clear completed tasks?', message: t('All completed tasks will be deleted. This action will synchronize across your devices.'), action: store.clearCompleted })
+  return <LanguageProvider language={language}><main className={`app ms-app ${darkMode ? 'dark' : ''}`} style={{ ...themeStyle(theme, darkMode), '--workspace-background': background ? `url("${background}")` : 'none' }} data-page={activePage} data-sidebar={theme.sidebar} data-cards={theme.cards}>
+    <a className="ms-skip-link" href="#main-content">{t("Skip to content")}</a>
+    <PwaUpdateNotice/>
+    <div className="workspace-layout">
+      <Sidebar user={displayUser} activePage={activePage} onNavigate={navigate} menuOpen={menuOpen} onToggleMenu={() => setMenuOpen((open) => !open)} pendingCount={store.pendingSyncCount} />
+      <div className="workspace-content" id="main-content" tabIndex={-1}>
+        <header className="ms-topbar"><div className="ms-topbar-leading"><button type="button" className="ms-topbar-search" aria-label={t("Open task search")} onClick={openSearch}><Icon name="search" size={18}/><span>{t("Search tasks, tags, projects…")}</span><kbd>Ctrl K</kbd></button><div className="ms-breadcrumb">{t("My workspace")}<Icon name="chevron" size={13} /><strong>{t({home: 'Overview', tasks: 'My Tasks', calendar: 'Smart Calendar', habits: 'Habits', focus: 'Focus Room', journal: 'Daily Journal', projects: 'Personal Workspace', planner: 'Smart Daily Planner', companion: 'My Companion', themes: 'Theme Studio', preferences: 'Preferences'}[activePage])}</strong></div></div><div className="ms-topbar-actions"><LanguagePicker value={language} disabled={preferences.loading||preferences.saving||Boolean(preferences.error)} onChange={async next=>{setPreferenceError('');try{await preferences.update({workspace:{...preferences.values.workspace,language:next}},preferences.revision)}catch(failure){setPreferenceError(failure.message)}}}/>
+          <span data-state={store.loading||store.syncing?'working':!store.online||store.syncError||store.pendingSyncCount?'attention':'synced'} className={`ms-sync-status ${!store.online ? 'offline' : store.syncError ? 'attention' : ''}`} role="status"><span />{store.loading?t('Loading tasks…'):store.syncing?t('Tasks syncing…'):!store.online?t('Tasks offline')+(store.pendingSyncCount?' · '+t('{count} changes waiting',{count:store.pendingSyncCount}):''):store.pendingSyncCount?t('{count} task changes waiting',{count:store.pendingSyncCount}):store.syncError?t('Task sync needs attention'):t('Tasks synced')}</span>
+          <button type="button" className="ms-icon-button theme-button" aria-label={darkMode?t("Light Mode"):t("Dark Mode")} title={(activePage==='preferences')?t("Use Appearance controls while previewing"):darkMode?t("Light Mode"):t("Dark Mode")} disabled={preferences.loading || preferences.saving || Boolean(preferences.error) || (activePage === 'preferences')} onClick={async () => { setPreferenceError(''); try { await preferences.update({ theme: { ...preferences.values.theme, mode: darkMode ? 'light' : 'dark' } }) } catch (failure) { setPreferenceError(failure.message) } }}><Icon name={darkMode ? 'sun' : 'moon'} /></button>
+          <button type="button" className="ms-topbar-avatar" aria-label={t("Account preferences")} title={t("Account preferences")} onClick={()=>navigate("preferences")}>{name.slice(0,1).toUpperCase()}</button><button type="button" className="ms-icon-button" aria-label={t("Logout")} title={t("Logout")} onClick={requestLogout}><Icon name="logout" /></button>
+        </div></header>
+        {(store.error || auth.authError) && <div className="ms-notice ms-notice-error" role="alert">{store.error || auth.authError}</div>}
+        {(preferences.error || preferenceError) && <div className="ms-notice ms-notice-error" role="alert"><span>{t("Personal settings: {value0}. Task sync and recovery remain separate.",{value0:t(preferences.error||preferenceError)})}</span><button type="button" className="ms-button" onClick={() => { setPreferenceError(''); void preferences.reload().catch((failure) => setPreferenceError(failure.message)) }}>{t("Reload preferences")}</button></div>}
+        {store.syncError && <div className="sync-error ms-notice" role="alert"><Icon name="alert" /><span>{t(store.syncError)}</span>{store.conflict ? <div className="ms-inline-actions"><button type="button" className="ms-button" onClick={() => store.resolveConflict(false)}>{t("Use cloud version")}</button><button type="button" className="ms-button" onClick={() => store.resolveConflict(true)}>{t("Keep my version")}</button></div> : <button type="button" className="ms-button" onClick={store.sync} disabled={store.syncing || !store.online}>{t("Retry sync")}</button>}</div>}
+        {store.conflict && <details className="ms-conflict-versions"><summary>{t("Compare saved versions")}</summary><p>{t("The versions are preserved before your choice. A pending deletion is shown as null.")}</p><strong>{t("Local version")}</strong><pre>{JSON.stringify(store.conflict.operation.task, null, 2)}</pre><strong>{t("Cloud version")}</strong><pre>{JSON.stringify(store.conflict.cloudTask, null, 2)}</pre></details>}
+        {store.detailsEnabled === false && <div className="ms-storage-note"><Icon name="folder" size={14} /><span>{t("Extra task details are saved on this device. Cloud sync for details becomes available after the database upgrade.")}</span></div>}
+        {activePage!=='focus' && ['running','paused'].includes(personal.focus?.status) && <div className="ms-focus-banner"><Icon name="clock" /><span>{personal.focus.status==='paused'?t("Session paused"):t("Session running")} · {formatFocus(personal.remaining)}</span><button className="ms-button" onClick={()=>navigate('focus')}>{t("Return to Focus Room")}</button></div>}
+        <RenderBoundary key={`${auth.user.id}:${activePage}`} scope="page" language={language}>{activePage === 'home' ? <Dashboard key={auth.user.id} companion={preferences.values.companion} companionLoading={preferences.loading} companionError={preferences.error} onCustomizeCompanion={()=>navigate('companion')} onDraftState={settingsGuard.update} thought={greetingThought} user={displayUser} tasks={store.tasks} activity={store.activity} loading={store.loading} onViewTasks={() => navigate('tasks')} onCreate={create} onEdit={edit} onToggle={toggleTask} /> :
+          activePage === 'habits' ? <HabitsPage key={auth.user.id} userId={auth.user.id} /> :
+          activePage === 'calendar' ? <SmartCalendar key={auth.user.id} initialTarget={calendarTarget?.owner===auth.user.id?calendarTarget:null} viewSession={calendarView.snapshot} onViewChange={calendarView.remember} userId={auth.user.id} taskStore={taskStore} planning={planning} onOpenPlanner={openPlanner} renderPlanner={date=><DailyPlanner embedded key={auth.user.id} onCalendar={openPlanCalendar} selectedDate={date} onPlanSelectedDate={()=>openPlanner(null,date)} onTargetHandled={token=>setPlannerTarget(current=>current?.token===token?null:current)} viewSession={plannerView.read()} onViewChange={plannerView.remember} initialRequestToken={plannerTarget?.owner===auth.user.id?plannerTarget.token:null} initialPlanId={plannerTarget?.owner===auth.user.id?plannerTarget.id:null} initialDate={plannerTarget?.owner===auth.user.id?plannerTarget.date:!plannerView.read()?.options?date:null} initialWindow={plannerTarget?.owner===auth.user.id?plannerTarget.windowOptions:null} store={planning} onEditTask={edit} onOpenHabits={()=>navigate('habits')} />} onEditTask={edit} onCreateTask={create} onOpenHabits={()=>navigate('habits')} /> :
+          activePage === 'focus' ? <FocusRoom userId={auth.user.id} tasks={store.tasks} onDraftState={settingsGuard.update} key={auth.user.id} store={personal} /> :
+          activePage === 'journal' ? <JournalPage key={auth.user.id} store={personal} /> :
+          activePage === 'projects' ? <WorkspacePage key={auth.user.id} userId={auth.user.id} tasks={store.tasks} onEditTask={edit} onManageTasks={()=>navigate('tasks')} /> :
+          ['companion','themes','preferences'].includes(activePage) ? preferences.loading ? <p role="status">{t("Loading your personal settings\u2026")}</p> : preferences.error ? <p>{t("Your settings are preserved. Use Reload preferences above to try again.")}</p> :
+            <PreferencesHub onPreview={previewTheme} onDraftState={settingsGuard.update} key={auth.user.id} preferences={preferences} user={auth.user} name={name} section={preferenceSection} onSection={section=>{if(section!==preferenceSection)settingsGuard.request(()=>setPreferenceSection(section))}} onHome={()=>navigate('home')}/> :
+          <TaskManager key={activePage} store={taskStore} userId={auth.user.id} onCreate={create} onEdit={edit} onDelete={requestDelete} onClear={clear} search={search} setSearch={setSearch} initialView={activePage === 'calendar' ? 'calendar' : undefined} />}</RenderBoundary>
+      </div>
+    </div>
+    {settingsGuard.pending && <Dialog title={t(activePage==='home'?'Leave dashboard layout?':'Leave settings?')} onClose={settingsGuard.cancel}>
+      <p className="ms-dialog-copy" role="status">{t(activePage==='home'
+        ? settingsGuard.busy?'Layout is still being saved. Wait before leaving.':settingsGuard.dirty?'You have unsaved dashboard changes. Keep editing or discard these changes before continuing.':'Your layout is saved. You can continue safely.'
+        : settingsGuard.busy?'Settings are still being saved or prepared. Wait before leaving.':settingsGuard.dirty?'You have unsaved settings. Keep editing or discard these changes before continuing.':'Your settings are saved. You can continue safely.')}</p>
+      <footer className="ms-dialog-footer"><button className="ms-button" onClick={settingsGuard.cancel}>{t(activePage==='home'?'Keep editing layout':'Keep editing settings')}</button><button className="ms-button ms-danger" disabled={settingsGuard.busy} onClick={settingsGuard.confirm}>{t(settingsGuard.dirty?(activePage==='home'?'Discard layout changes':'Discard settings changes'):'Continue')}</button></footer>
+    </Dialog>}
+    {!editor&&!logoutOpen&&<HabitReminderAlert key={auth.user.id} store={notifications} onOpen={route=>navigate(route)}/>}
+    {logoutOpen&&<SignOutDialog key={auth.user.id} onClose={()=>setLogoutOpen(false)} onReview={()=>{setLogoutOpen(false);navigate('planner')}} onSignOut={auth.handleLogout} authError={auth.authError}/>}
+    {editor && <TaskEditor task={editor.task} initialDate={editor.date} onClose={() => setEditor(null)} onSave={saveTask} cloudDetails={store.detailsEnabled} saveError={store.error} />}
+    {confirm && <ConfirmDialog title={confirm.title} message={confirm.message} onClose={() => setConfirm(null)} onConfirm={confirm.action} />}
+  </main></LanguageProvider>
+}

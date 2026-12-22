@@ -1,0 +1,79 @@
+.ms-progress-page { min-width:0; }
+.ms-progress-card,.ms-progress-hero { padding:23px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow); min-width:0; }
+.ms-app[data-cards='flat'] :is(.ms-progress-card,.ms-progress-hero) { background:var(--surface-alt); border-color:transparent; }
+.ms-progress-hero { display:flex; align-items:center; gap:26px; margin-top:24px; }
+.ms-progress-emblem { display:grid; place-items:center; width:85px; height:85px; flex-shrink:0; border-radius:24px; color:var(--accent); background:var(--accent-soft); }
+.ms-progress-hero > div { flex:1; min-width:0; }
+.ms-progress-hero h2 { font-size:32px; margin:8px 0; letter-spacing:-1px; }
+.ms-progress-hero p { font-size:12px; color:var(--muted); }
+.ms-progress-page progress { width:100%; height:7px; accent-color:var(--accent-fill); appearance:none; border:0; border-radius:8px; overflow:hidden; background:var(--surface-alt); }
+.ms-progress-page progress::-webkit-progress-bar { background:var(--surface-alt); }
+.ms-progress-page progress::-webkit-progress-value { background:var(--accent-fill); border-radius:8px; }
+.ms-progress-page progress::-moz-progress-bar { background:var(--accent-fill); }
+.ms-progress-section { margin-top:25px; }
+.ms-progress-page h2 { font-size:16px; letter-spacing:-.3px; }
+.ms-progress-card h3 { font-size:14px; margin:15px 0 8px; }
+.ms-progress-card > p { font-size:11px; color:var(--muted); line-height:1.7; }
+.ms-badge-grid,.ms-challenge-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-top:18px; }
+.ms-progress-points { display:inline-flex; padding:5px 8px; border-radius:6px; background:var(--accent-soft); color:var(--accent); font-size:11px; }
+.ms-badge-icon { display:inline-flex; padding:10px; border:1px solid var(--border); border-radius:12px; margin-right:12px; color:var(--muted); }
+.ms-badge.unlocked .ms-badge-icon { background:var(--green-soft); color:var(--green); border-color:transparent; }
+.ms-badge { position:relative; overflow:hidden; display:flex; flex-direction:column; }
+.ms-badge.unlocked { background:linear-gradient(155deg,var(--surface) 55%,var(--accent-soft)); border-color:var(--accent); }
+.ms-badge-top { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+.ms-badge-medallion { position:relative; width:76px; height:76px; display:grid; place-items:center; border-radius:24px; background:var(--surface-alt); color:var(--muted); border:1px solid var(--border); }
+.ms-badge.unlocked .ms-badge-medallion { color:var(--accent); background:var(--accent-soft); border:2px solid var(--accent); box-shadow:0 6px 18px var(--accent-soft); }
+.ms-badge-seal { position:absolute; bottom:-5px; right:-5px; display:grid; place-items:center; width:25px; height:25px; border-radius:50%; color:var(--muted); background:var(--surface); border:1px solid var(--border); }
+.ms-badge.unlocked .ms-badge-seal { color:var(--green); background:var(--green-soft); border-color:var(--green); }
+.ms-badge-state { font-size:10px; font-weight:600; color:var(--muted); padding:5px 8px; border-radius:20px; background:var(--surface-alt); }
+.ms-badge.unlocked .ms-badge-state { color:var(--green); background:var(--green-soft); }
+.ms-badge h3 { margin-top:24px; font-size:17px; }
+.ms-badge .ms-badge-description { min-height:38px; margin:0 0 20px; }
+.ms-badge-meter { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:10px; color:var(--muted); margin-top:auto; margin-bottom:9px; }
+.ms-badge-meter strong { color:var(--text); }
+.ms-badge-details { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:17px 0 0; padding-top:15px; border-top:1px solid var(--border); }
+.ms-badge-details dt { font-size:10px; color:var(--muted); }
+.ms-badge-details dd { margin:7px 0 0; font-size:11px; overflow-wrap:anywhere; }
+.ms-achievement-collection > .ms-section-heading { flex-wrap:wrap; }
+.ms-achievement-collection > .ms-hint { font-size:11px; line-height:1.7; }
+.ms-achievement-help { font-size:11px; color:var(--muted); margin:12px 0; line-height:1.7; }
+.ms-achievement-help summary { cursor:pointer; }
+.ms-reward-history { list-style:none; padding:0; margin:0; }
+.ms-reward-history li { display:flex; justify-content:space-between; gap:14px; padding:14px 0; border-bottom:1px solid var(--border); font-size:12px; }
+.ms-reward-history small { display:block; font-size:10px; color:var(--muted); margin-top:4px; }
+.ms-progress-rules { margin-top:25px; border:1px solid var(--border); border-radius:var(--radius); padding:17px; color:var(--muted); font-size:11px; line-height:1.8; }
+.ms-progress-report-controls { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:15px; margin:25px 0; }
+.ms-progress-report-controls .ms-field { max-width:240px; }
+.ms-analytics-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:15px; }
+.ms-analytics-stats article > span { color:var(--muted); font-size:11px; }
+.ms-analytics-stats article > strong { display:block; font-size:30px; margin-top:12px; letter-spacing:-1px; }
+.ms-daily-chart { height:165px; display:flex; gap:3px; align-items:stretch; border-bottom:1px solid var(--border); margin-top:25px; }
+.ms-chart-column { flex:1; min-width:0; display:flex; align-items:flex-end; }
+.ms-chart-column > span { display:block; width:100%; min-height:0; border-radius:3px 3px 0 0; background:var(--accent-fill); }
+.ms-chart-range { display:flex; justify-content:space-between; gap:10px; font-size:9px; color:var(--muted); margin-top:9px; }
+.ms-report-table { margin-top:20px; font-size:11px; }
+.ms-report-table > div { max-width:100%; overflow:auto; margin-top:15px; }
+.ms-report-table table { border-collapse:collapse; width:100%; }
+.ms-report-table th,.ms-report-table td { padding:10px; text-align:left; border-bottom:1px solid var(--border); white-space:nowrap; }
+.ms-progress-backlog { display:flex; gap:35px; flex-wrap:wrap; }
+.ms-progress-backlog strong { display:block; font-size:24px; }
+.ms-progress-backlog span { color:var(--muted); font-size:11px; }
+.ms-insight-comparisons { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; margin-top:20px; }
+.ms-insight-comparisons article { padding:16px; border-radius:12px; background:var(--surface-alt); min-width:0; }
+.ms-insight-comparisons article > span,.ms-insight-comparisons small { font-size:11px; color:var(--muted); }
+.ms-insight-comparisons strong { display:block; font-size:28px; margin:12px 0; color:var(--accent); }
+.ms-insight-comparisons p { font-size:12px; overflow-wrap:anywhere; }
+.ms-project-insights ul { padding:0; margin:0; list-style:none; }
+.ms-project-insights li { padding:18px 0; border-bottom:1px solid var(--border); overflow-wrap:anywhere; }
+.ms-project-insights li .ms-section-heading { font-size:12px; flex-wrap:wrap; }
+.ms-project-insights li p,.ms-project-insights li small { font-size:11px; color:var(--muted); }
+.ms-overdue-chart { height:140px; display:flex; gap:3px; border-bottom:1px solid var(--border); }
+.ms-overdue-chart > div { flex:1; min-width:0; display:flex; align-items:flex-end; }
+.ms-overdue-chart .observed { background:var(--surface-alt); }
+.ms-overdue-chart span { width:100%; background:var(--accent); border-radius:3px 3px 0 0; }
+@media(max-width:540px) { .ms-insight-comparisons { grid-template-columns:1fr; gap:10px; } .ms-progress-report-controls .ms-field { width:100%; max-width:none; } }
+.ms-progress-checkpoint { margin:20px 0; }
+.ms-progress-backup-list { max-height:240px; overflow:auto; font-size:11px; }
+.ms-progress-json { white-space:pre-wrap; overflow-wrap:anywhere; font-size:10px; }
+@media(max-width:1100px) { .ms-badge-grid,.ms-challenge-grid,.ms-analytics-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:540px) { .ms-badge-grid,.ms-challenge-grid { grid-template-columns:1fr; } .ms-progress-card { padding:18px; } .ms-progress-hero { flex-direction:column; align-items:stretch; gap:16px; padding:20px; } .ms-progress-emblem { width:58px; height:58px; border-radius:16px; } .ms-analytics-stats { gap:8px; } .ms-analytics-stats .ms-progress-card { padding:14px; } .ms-analytics-stats article > strong { font-size:25px; } }

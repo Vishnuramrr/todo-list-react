@@ -1,0 +1,20 @@
+import { useLanguage } from '../ui/LanguageProvider'
+import Icon from '../ui/Icon'
+import { useState } from 'react'
+import { achievementDetails } from '../../lib/achievements'
+import AchievementCard from './AchievementCard'
+import { dayChallenges, levelProgress } from '../../lib/progress'
+
+export default function Achievements({data,today}){
+  const {t,locale}=useLanguage()
+  const [filter,setFilter]=useState('all')
+
+  const level=levelProgress(data.totals.xp),awards=achievementDetails(data.awards),challenges=dayChallenges(data.awards,today)
+  const unlocked=awards.filter(row=>row.unlocked).length,visible=awards.filter(row=>filter==='all'||(filter==='unlocked'?row.unlocked:!row.unlocked))
+  return <>
+    <section className="ms-progress-hero"><span className="ms-progress-emblem"><Icon name="award" size={35} /></span><div><span className="ms-eyebrow">{t("YOUR PROGRESS, ONE STEP AT A TIME")}</span><h2>{t("Level {value0}",{value0:level.level})}</h2><p><strong>{t("{value0} XP",{value0:data.totals.xp.toLocaleString(locale)})}</strong>{t(" earned from verified local activity")}</p><progress aria-label={t("Level progress")} max="100" value={level.percent} /><p className="ms-hint">{t("{value0} XP to level {value1} \xB7 {value2} of {value3} achievements unlocked",{value0:level.remaining.toLocaleString(locale),value1:level.level+1,value2:awards.filter(row=>row.unlocked).length,value3:awards.length})}</p></div></section>
+    <section className="ms-progress-section"><div className="ms-section-heading"><h2>{t("Today\u2019s challenges")}</h2><span className="ms-hint">{today}</span></div><div className="ms-challenge-grid">{challenges.map(row=><article className="ms-progress-card" key={row.id}><span className="ms-progress-points">{t("+{value0} XP",{value0:row.xp})}</span><h3>{t(row.title)}</h3><p>{t(row.description)}</p><progress max={row.target} value={Math.min(row.target,row.value)} aria-label={t("{value0} progress",{value0:t(row.title)})} /><span className="ms-hint">{Math.min(row.value,row.target)} / {row.target}{row.value>=row.target?t(" \xB7 Earned"):''}</span></article>)}</div></section>
+    <section className="ms-progress-section ms-achievement-collection" aria-label={t('Achievement collection')}><div className="ms-section-heading"><div><h2>{t('Your achievements')}</h2><p className="ms-hint">{t('{unlocked} unlocked · {remaining} to discover',{unlocked,remaining:awards.length-unlocked})}</p></div><div className="ms-view-switch" role="group" aria-label={t('Filter achievements')}>{[['all','All'],['unlocked','Unlocked'],['locked','Locked']].map(([value,label])=><button type="button" key={value} aria-pressed={filter===value} onClick={()=>setFilter(value)}>{t(label)}</button>)}</div></div><details className="ms-achievement-help"><summary>{t('How badges work')}</summary><p className="ms-hint">{t('Badges celebrate existing rewards; no bonus XP is added. Dates reflect recorded verification. Related activity XP can appear on several badges and is counted once in your total.')}</p></details><div className="ms-badge-grid">{visible.map(row=><AchievementCard key={row.id} badge={row}/>)}</div>{!visible.length&&<p className="ms-hint" role="status">{t(filter==='unlocked'?'No unlocked achievements yet. Your next small win counts.':'Every available achievement is unlocked.')}</p>}</section>
+    <section className="ms-progress-card ms-progress-section"><h2>{t("Reward history")}</h2>{!data.awards.some(row=>!row.suppressed)?<p className="ms-hint">{t("Complete a task, a habit or a focus session to begin your progress.")}</p>:<ul className="ms-reward-history">{data.awards.filter(row=>!row.suppressed).sort((a,b)=>(Date.parse(b.observed_at)||0)-(Date.parse(a.observed_at)||0)||a.key.localeCompare(b.key)).slice(0,20).map(row=><li key={row.key}><span><strong>{t(row.label)}</strong><small>{row.date||t("Undated history")} · {t(row.kind)}</small></span><strong>{t("+{value0} XP",{value0:row.xp})}</strong></li>)}</ul>}<p className="ms-hint">{t("Showing up to 20 recorded rewards. Checkpoint exports retain the complete ledger.")}</p></section>
+  </>
+}

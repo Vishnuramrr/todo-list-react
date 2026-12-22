@@ -1,0 +1,30 @@
+const paths = {
+  leaf: 'M20 3C10 1 3 6 4 13c1 6 11 8 15 0 2-4 1-7 1-10ZM4 21 16 9M8 17l-1-6M12 13h5',
+  bell: 'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4',
+  home: 'm3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z',
+  tasks: 'M9 6h12M9 12h12M9 18h12M3 6l1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2',
+  calendar: 'M8 2v4M16 2v4M3 10h18M4 4h16a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z',
+  plus: 'M12 5v14M5 12h14', search: 'm21 21-5-5M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14',
+  check: 'm5 12 4 4L19 6', clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3 2',
+  sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1 1M18 18l1 1M5 19l1-1M18 6l1-1',
+  moon: 'M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z',
+  logout: 'M9 4H4v16h5M9 12h12m-4-4 4 4-4 4',
+  grid: 'M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 14h7v7h-7Z',
+  board: 'M3 4h5v16H3ZM10 4h5v11h-5ZM17 4h4v8h-4Z',
+  list: 'M8 5h13M8 12h13M8 19h13M3 5h1M3 12h1M3 19h1',
+  edit: 'm15 5 4 4M4 20l4-1L21 6l-4-4L4 15Z',
+  copy: 'M9 8V3h12v13h-5M3 8h13v13H3Z', trash: 'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7',
+  arrow: 'M4 12h16m-6-6 6 6-6 6', close: 'm6 6 12 12M6 18 18 6',
+  chevron: 'm9 5 7 7-7 7', folder: 'M3 5h7l2 3h9v12H3Z',
+  spark: 'm12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5Z',
+  chart: 'M4 3v18h17M8 16v-4M13 16V7M18 16v-6',
+  journal: 'M5 3h14v18H5ZM8 7h8M8 11h8M8 15h5',
+  settings: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2',
+  award: 'M12 3a6 6 0 1 0 0 12 6 6 0 0 0 0-12M8 14l-2 8 6-3 6 3-2-8',
+  heart: 'M20 5c-3-3-6-1-8 1-2-2-5-4-8-1-4 4 0 9 8 15 8-6 12-11 8-15Z',
+  menu: 'M4 6h16M4 12h16M4 18h16', repeat: 'M4 7h15l-3-3M20 17H5l3 3M20 7v5M4 17v-5',
+  alert: 'm12 3 10 18H2ZM12 9v5M12 17v1',
+}
+export default function Icon({ name, size = 18, ...props }) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}><path d={paths[name] || paths.spark} /></svg>
+}

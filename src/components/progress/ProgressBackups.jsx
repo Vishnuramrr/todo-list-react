@@ -1,0 +1,18 @@
+import { useLanguage } from '../ui/LanguageProvider'
+import { useEffect, useState } from 'react'
+import { Dialog } from '../ui/Dialog'
+
+export default function ProgressBackups({store,onClose}){
+  const {locale}=useLanguage()
+
+  const {t}=useLanguage()
+
+  const [rows,setRows]=useState([]),[saved,setSaved]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState('')
+  useEffect(()=>{let active=true;store.backups().then(result=>{if(active)setRows(result)}).catch(failure=>{if(active)setError(failure.message)});return()=>{active=false}},[])
+  async function run(action){setBusy(true);setError('');setMessage('');try{await action();setRows(await store.backups())}catch(failure){setError(failure.message)}finally{setBusy(false)}}
+  return <Dialog title={t("Progress backups")} onClose={()=>{if(!busy)onClose()}}><div className="ms-editor-body"><p className="ms-hint">{t("These checkpoints preserve rewards, task identity links and observed overdue counts. Source records and other module backups stay separate.")}</p>
+    {error && <p role="alert">{t(error)}</p>}{message && <p role="status">{t(message)}</p>}<button className="ms-button" disabled={busy} onClick={()=>run(async()=>{await store.checkpoint();setSaved(null);setMessage('Progress checkpoint saved.')})}>{t("Save progress checkpoint")}</button>
+    <label className="ms-field ms-progress-checkpoint">{t("Progress checkpoint")}<select disabled={busy} value={saved?.id || ''} onChange={event=>{const id=Number(event.target.value);if(id)void run(async()=>setSaved(await store.inspect(id)));else setSaved(null)}}><option value="">{t("Choose a checkpoint")}</option>{rows.map(row=><option key={row.id} value={row.id}>{t("#{value0} \xB7 {value1} \xB7 {value2} ledger records",{value0:row.id,value1:new Date(row.created_at).toLocaleString(locale),value2:row.count})}</option>)}</select></label>
+    {saved && <><h3>{t("Saved ledger ({value0})",{value0:saved.awards.length})}</h3><div className="ms-progress-backup-list">{saved.awards.map(row=><p key={row.key}>{t("{value0} \xB7 {value1} \xB7 {value2} XP{value3}",{value0:t(row.label),value1:row.date||t("Undated history"),value2:row.xp,value3:row.suppressed?t(" \xB7 superseded/duplicate"):''})}</p>)}</div><details><summary>{t("Inspect observed overdue history")}</summary><pre className="ms-progress-json">{JSON.stringify(saved.observations||[],null,2)}</pre></details><details><summary>{t("Inspect saved identity links")}</summary><pre className="ms-progress-json">{JSON.stringify(saved.bindings,null,2)}</pre></details><p className="ms-hint">{t("Merge restores missing reward identities. It keeps existing progress and deduplicates linked tasks; it never replays task operations or awards a second copy of the same activity.")}</p><div className="ms-inline-actions"><button className="ms-button" disabled={busy} onClick={()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(saved,null,2)],{type:'application/json'})),anchor=document.createElement('a');anchor.href=url;anchor.download=`myspace-progress-${saved.id}.json`;anchor.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}}>{t("Export progress JSON")}</button><button className="ms-button ms-primary" disabled={busy || (!saved.awards.length&&!saved.observations?.length)} onClick={()=>run(async()=>{await store.restore(saved.id);setMessage('Saved progress merged safely. Duplicate activity was not awarded again.')})}>{t("Merge missing progress")}</button></div></>}
+  </div><footer className="ms-dialog-footer"><button className="ms-button" disabled={busy} onClick={onClose}>{t("Close progress backups")}</button></footer></Dialog>
+}

@@ -1,0 +1,6 @@
+.ms-update-notice { position:sticky; top:0; z-index:30; display:flex; align-items:center; justify-content:space-between; gap:14px; padding:14px 22px; background:var(--accent-soft); color:var(--text); border-bottom:1px solid var(--border); }
+.ms-update-notice > div { min-width:0; }
+.ms-update-notice strong { font-size:13px; }
+.ms-update-notice p { margin:4px 0 0; font-size:12px; line-height:1.6; }
+.ms-update-notice button { flex-shrink:0; }
+@media(max-width:420px) { .ms-update-notice { padding:12px 14px; flex-wrap:wrap; } }
